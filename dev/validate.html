@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Storyland content check (dev)</title>
+<style>body{font:14px/1.4 ui-monospace,Menlo,monospace;padding:16px;background:#fff}h2{margin:18px 0 4px}.bad{color:#c00}.warn{color:#a60}.ok{color:#080}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}</style></head>
+<body><h1>Episode content check</h1><div id="out">Running…</div>
+<script type="module">
+// Strict structural check of every curated episode. Open /dev/validate.html; results also in window.__report.
+import { allEpisodes, SERIES } from '../js/content/index.js';
+import { validate } from '../js/studio.js';
+import { CHARACTERS } from '../js/art/characters.js';
+import { PROPS } from '../js/art/props.js';
+import { ENV_NAMES } from '../js/art/backgrounds.js';
+import { SKILL_MAP } from '../js/data/curriculum.js';
+import { SONGS } from '../js/content/songs.js';
+import { THEMES } from '../js/audio.js';
+
+const POSES = new Set(['idle', 'float', 'walk', 'fly', 'dance', 'wave', 'cheer', 'jump', 'clap', 'think', 'sleep', 'nod', 'bow', 'spin', 'shy', 'point', 'sad', 'swim']);
+const EXPRS = new Set(['happy', 'sad', 'surprised', 'excited', 'thinking', 'sleepy', null, undefined, '']);
+const SFX = new Set(['baa', 'bell', 'boing', 'bubble', 'buzz', 'chime', 'clap', 'clock', 'correct', 'door', 'drum', 'gentle', 'grow', 'hoot', 'magic', 'meow', 'moo', 'neigh', 'pop', 'quack', 'rain', 'ribbit', 'roar', 'rocket', 'sparkle', 'splash', 'step', 'tada', 'tap', 'thunder', 'train', 'tweet', 'whoosh', 'wind', 'yawn']);
+const FX = new Set(['sparkle', 'hearts', 'confetti']);
+const words = (t) => (t || '').split(/\s+/).filter(Boolean).length;
+
+const report = [];
+const ids = new Set();
+for (const ep of allEpisodes().filter((e) => e.kind !== 'song')) {
+  const issues = [], warn = [];
+  const v = validate(ep); issues.push(...v.issues); warn.push(...v.warn);
+  if (ids.has(ep.id)) issues.push('duplicate id ' + ep.id); ids.add(ep.id);
+  if (!SERIES.find((s) => s.id === ep.series)) issues.push('unknown series ' + ep.series);
+  for (const k of ['objective', 'souvenir', 'activity']) if (!ep[k]) issues.push('missing ' + k);
+  if (!PROPS[ep.souvenir]) issues.push('souvenir is not a prop: ' + ep.souvenir);
+  if (!['K', '1'].includes(ep.level)) issues.push('level must be K or 1');
+  (ep.skills || []).forEach((s) => { if (!SKILL_MAP[s]) issues.push('unknown skill ' + s); });
+  if (!ep.vocab?.length) warn.push('no vocab');
+  (ep.cast || []).forEach((c) => { if (!CHARACTERS[c]) issues.push('unknown cast ' + c); });
+  if (ep.thumb?.env && !ENV_NAMES.includes(ep.thumb.env)) issues.push('thumb env ' + ep.thumb.env);
+  (ep.thumb?.props || []).forEach((p) => { if (!PROPS[p.kind]) issues.push('thumb prop ' + p.kind); });
+  let secs = 0, interactions = 0;
+  const sceneIds = new Set((ep.scenes || []).map((s) => s.id).filter(Boolean));
+  (ep.scenes || []).forEach((sc, si) => {
+    const where = `scene ${si + 1}`;
+    const onStage = new Set(Object.keys(sc.cast || {}));
+    const props = new Set((sc.props || []).map((p) => p.id));
+    if (sc.music && !THEMES[sc.music]) issues.push(`${where}: unknown music ${sc.music}`);
+    Object.keys(sc.cast || {}).forEach((c) => { if (!CHARACTERS[c]) issues.push(`${where}: unknown cast ${c}`); });
+    (sc.props || []).forEach((p) => { if (!PROPS[p.kind]) issues.push(`${where}: unknown prop kind ${p.kind}`); if (!p.id) issues.push(`${where}: scene prop without id`); });
+    if (sc.next && !sceneIds.has(sc.next) && typeof sc.next !== 'number') issues.push(`${where}: next -> missing scene ${sc.next}`);
+    const walk = (st) => {
+      const [op, ...a] = st;
+      const need = (c) => { if (!onStage.has(c)) issues.push(`${where}: ${op} uses "${c}" who is not on stage`); };
+      switch (op) {
+        case 'n': secs += words(a[0]) * 0.42 + 0.8; break;
+        case 's': need(a[0]); secs += words(a[1]) * 0.42 + 0.8; if (!EXPRS.has(a[2])) issues.push(`${where}: bad expr ${a[2]}`); if (a[3] && !POSES.has(a[3])) issues.push(`${where}: bad pose ${a[3]}`); break;
+        case 'enter': if (!CHARACTERS[a[0]]) issues.push(`${where}: enter unknown ${a[0]}`); onStage.add(a[0]); secs += 1.2; break;
+        case 'exit': need(a[0]); onStage.delete(a[0]); secs += 1; break;
+        case 'move': need(a[0]); if (typeof a[1] !== 'number' || typeof a[2] !== 'number') issues.push(`${where}: move needs x y`); secs += a[3] || 1; break;
+        case 'pose': need(a[0]); if (!POSES.has(a[1])) issues.push(`${where}: bad pose ${a[1]}`); break;
+        case 'expr': need(a[0]); if (!EXPRS.has(a[1])) issues.push(`${where}: bad expr ${a[1]}`); break;
+        case 'face': need(a[0]); break;
+        case 'cls': case 'rain': break;
+        case 'prop': if (!PROPS[a[1]]) issues.push(`${where}: unknown prop kind ${a[1]}`); props.add(a[0]); break;
+        case 'propMove': case 'propAnim': if (!props.has(a[0])) issues.push(`${where}: ${op} on missing prop ${a[0]}`); if (op === 'propMove') secs += a[3] || 1; break;
+        case 'propSwap': if (!props.has(a[0])) issues.push(`${where}: propSwap on missing prop ${a[0]}`); if (!PROPS[a[1]]) issues.push(`${where}: propSwap unknown kind ${a[1]}`); break;
+        case 'remove': if (!props.has(a[0])) issues.push(`${where}: remove missing prop ${a[0]}`); props.delete(a[0]); break;
+        case 'sfx': if (!SFX.has(a[0])) issues.push(`${where}: unknown sfx ${a[0]}`); break;
+        case 'music': if (a[0] && !THEMES[a[0]]) issues.push(`${where}: unknown music ${a[0]}`); break;
+        case 'wait': secs += a[0] || 0; break;
+        case 'fx': if (!FX.has(a[0])) issues.push(`${where}: unknown fx ${a[0]}`); break;
+        case 'cam': secs += a[0]?.dur || 0; break;
+        case 'parallel': a[0].forEach(walk); break;
+        case 'count': { const o = a[0]; interactions++; secs += o.n * 2 + 6; if (o.who) need(o.who); if (!PROPS[o.kind]) issues.push(`${where}: count kind ${o.kind}`); if (!o.skill || !SKILL_MAP[o.skill]) issues.push(`${where}: count skill ${o.skill}`); if (o.keep) for (let k = 0; k < o.n; k++) props.add('cnt' + k); break; } // kept count props are cnt0..cnt(n-1)
+        case 'choose': { const o = a[0]; interactions++; secs += 10; if (o.who) need(o.who); if (!o.skill || !SKILL_MAP[o.skill]) issues.push(`${where}: choose skill ${o.skill}`);
+          (o.options || []).forEach((op2) => { if (!PROPS[op2.kind]) issues.push(`${where}: choose option kind ${op2.kind}`); if (!op2.label) warn.push(`${where}: option without spoken label`); });
+          if (o.answer == null) issues.push(`${where}: choose without answer`); if (!o.hint) warn.push(`${where}: choose without hint`); break; }
+        case 'find': { const o = a[0]; interactions++; secs += 8; if (o.who) need(o.who); if (!o.skill || !SKILL_MAP[o.skill]) issues.push(`${where}: find skill ${o.skill}`);
+          (o.ids || []).forEach((id) => { if (!props.has(id)) issues.push(`${where}: find target ${id} not on stage`); }); if (!(o.ids || []).includes(o.answer)) issues.push(`${where}: find answer ${o.answer} not in ids`); break; }
+        case 'branch': { const o = a[0]; interactions++; secs += 8; if (o.who) need(o.who); (o.options || []).forEach((op2) => { if (!PROPS[op2.kind]) issues.push(`${where}: branch kind ${op2.kind}`); if (op2.goto != null && !sceneIds.has(op2.goto) && typeof op2.goto !== 'number') issues.push(`${where}: branch goto missing ${op2.goto}`); }); break; }
+        case 'song': { const sg = SONGS.find((s) => s.id === a[0]); if (!sg) issues.push(`${where}: unknown song ${a[0]}`); else secs += sg.lines.length * 3.6; (a[1]?.singers || []).forEach(need); break; }
+        case 'goto': if (!sceneIds.has(a[0]) && typeof a[0] !== 'number') issues.push(`${where}: goto missing ${a[0]}`); break;
+        case 'shake': case 'night': break;
+        default: issues.push(`${where}: unknown op ${op}`);
+      }
+    };
+    (sc.steps || []).forEach(walk);
+  });
+  const min = secs / 60;
+  if (interactions < 2) warn.push('fewer than 2 interactive moments');
+  report.push({ id: ep.id, series: ep.series, title: ep.title, level: ep.level, est: Math.round(min * 10) / 10, interactions, issues, warn });
+}
+window.__report = report;
+const bad = report.filter((r) => r.issues.length);
+document.getElementById('out').innerHTML = `<p class="${bad.length ? 'bad' : 'ok'}">${report.length} episodes, ${bad.length} with problems.</p>
+<table><tr><th>series</th><th>id</th><th>title</th><th>lvl</th><th>est min (narration only)</th><th>moments</th><th>problems</th></tr>
+${report.map((r) => `<tr><td>${r.series}</td><td>${r.id}</td><td>${r.title}</td><td>${r.level}</td><td>${r.est}</td><td>${r.interactions}</td><td><span class="bad">${r.issues.join('<br>')}</span><span class="warn">${r.warn.join('<br>')}</span></td></tr>`).join('')}</table>`;
+</script></body></html>

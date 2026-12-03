@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyland Art Gallery (dev)</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>body{padding:16px;background:#fff4fa;user-select:text}h2{font-family:var(--font)}.g{display:flex;flex-wrap:wrap;gap:10px}.c{background:#fff;border-radius:14px;padding:6px;text-align:center;font:700 13px Nunito,sans-serif}.c svg{display:block}</style></head>
+<body><h1>Character, prop and world gallery</h1><div id="out"></div>
+<script type="module">
+import { CHARACTERS, drawCharacter } from '../js/art/characters.js';
+import { PROPS, drawProp } from '../js/art/props.js';
+import { ENVIRONMENTS, drawEnvironment } from '../js/art/backgrounds.js';
+const q = new URLSearchParams(location.search);
+const pose = q.get('pose') || 'idle', expr = q.get('expr') || '';
+let h = `<h2>Characters (pose: ${pose}, expr: ${expr || 'happy'})</h2><div class="g">`;
+for (const id of Object.keys(CHARACTERS)) h += `<div class="c"><svg width="190" height="230" viewBox="-220 -440 440 470"><g class="rig pose-${pose} ${q.get('talk') ? 'talking' : ''}" ${expr ? `data-expr="${expr}"` : ''}><g class="bob">${drawCharacter(id, { avatar: { outfit: q.get('outfit') || 'princess' } })}</g></g></svg>${id}</div>`;
+h += '</div>';
+if (!q.get('only')) {
+  h += '<h2>Props</h2><div class="g">';
+  for (const k of Object.keys(PROPS)) h += `<div class="c"><svg width="90" height="90" viewBox="-80 -80 160 160">${drawProp(k, { text: 'A' })}</svg>${k}</div>`;
+  h += '</div><h2>Worlds</h2><div class="g">';
+  for (const k of Object.keys(ENVIRONMENTS)) h += `<div class="c"><svg width="320" height="240" viewBox="0 0 1200 900">${drawEnvironment(k, {})}</svg>${k}</div>`;
+  h += '</div>';
+}
+document.getElementById('out').innerHTML = h;
+</script></body></html>

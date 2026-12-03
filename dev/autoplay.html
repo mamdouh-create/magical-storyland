@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyland auto-play (dev)</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>#log{position:fixed;right:0;bottom:0;z-index:99;background:#fffd;font:11px ui-monospace,monospace;max-height:40vh;overflow:auto;width:420px;padding:6px}</style></head>
+<body><div id="app"></div><div id="log"></div>
+<script type="module">
+// Plays every curated episode end to end with automatic taps (muted, fast) and records problems.
+// Usage: /dev/autoplay.html?speed=10[&only=id1,id2][&wrong=1]  -> results in window.__auto. Keep this tab visible.
+import { allEpisodes } from '../js/content/index.js';
+import { Player } from '../js/engine/player.js';
+import { audio } from '../js/audio.js';
+import { CHARACTERS } from '../js/art/characters.js';
+const q = new URLSearchParams(location.search);
+const only = q.get('only') ? q.get('only').split(',') : null;
+const wrongFirst = q.get('wrong') === '1';
+audio.settings.muted = true; audio.settings.voice = 0;
+const logEl = document.getElementById('log');
+const log = (t) => { logEl.textContent = t + '\n' + logEl.textContent.slice(0, 3000); };
+const results = []; window.__auto = { done: false, results };
+const errs = []; addEventListener('error', (e) => errs.push(e.message)); addEventListener('unhandledrejection', (e) => errs.push(String(e.reason?.message || e.reason)));
+const eps = allEpisodes().filter((e) => e.kind !== 'song' && !e.generator && (!only || only.includes(e.id)));
+for (const ep of eps) {
+  const host = document.getElementById('app'); host.innerHTML = '';
+  const d = document.createElement('div'); host.append(d);
+  const r = { id: ep.id, ok: false, secs: 0, offstage: new Set(), interactions: 0, stalls: 0, errors: [], lines: 0 };
+  const e0 = errs.length; const t0 = performance.now();
+  let finished = false;
+  const pl = new Player(d, ep, { childName: 'Tester', avatar: null, mode: 'interactive', subtitles: true, onObservation: () => {}, onComplete: () => { finished = true; }, onExit: () => { finished = true; } });
+  pl.play(0);
+  let lastSub = '', lastChange = performance.now(), tried = new Set();
+  while (!finished) {
+    await new Promise((res) => setTimeout(res, 120));
+    const sub = document.querySelector('.subs')?.textContent || '';
+    if (sub !== lastSub) { lastSub = sub; lastChange = performance.now(); r.lines++; tried = new Set();
+      // which characters are outside the safe zone (x 230-970) while speaking?
+      for (const [id, ac] of pl.actors) if (ac.x < 230 || ac.x > 970) r.offstage.add(`${id}@${Math.round(ac.x)} (scene ${pl.sceneIdx + 1})`);
+    }
+    // auto-answer: cards first (random order unless wrong=1 tries in order), then tappable props
+    if (document.querySelector('.player.listening')) continue; // like a real tap: cards wake up after the question
+    const cards = [...document.querySelectorAll('.interact .card-opt')].filter((c) => !c.classList.contains('nope') && !c.disabled);
+    if (cards.length) { const c = wrongFirst ? cards[0] : cards[Math.floor(Math.random() * cards.length)]; if (!tried.has(c)) { tried.add(c); r.interactions++; c.click(); await new Promise((res) => setTimeout(res, 300)); continue; } }
+    const taps = [...document.querySelectorAll('.stage .tappable')];
+    if (taps.length) { const t = taps[Math.floor(Math.random() * taps.length)]; t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); r.interactions++; await new Promise((res) => setTimeout(res, 250)); continue; }
+    if (performance.now() - lastChange > 25000) { r.stalls++; r.errors.push('stalled at: ' + sub.slice(0, 80)); pl.exit(); break; }
+  }
+  r.secs = Math.round((performance.now() - t0) / 1000);
+  r.errors.push(...errs.slice(e0));
+  r.ok = finished && !r.stalls && r.errors.length === 0;
+  r.offstage = [...r.offstage];
+  results.push(r);
+  log(`${r.ok ? 'OK ' : 'BAD'} ${ep.id} ${r.secs}s lines=${r.lines} taps=${r.interactions} ${r.offstage.length ? 'OFF:' + r.offstage.join(',') : ''} ${r.errors.join(' | ')}`);
+}
+window.__auto.done = true;
+log('DONE');
+</script></body></html>
