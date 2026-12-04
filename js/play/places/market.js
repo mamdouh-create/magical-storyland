@@ -88,7 +88,7 @@ export default {
         sp.k = k; return sp;
       });
       aisleSign.draw(`<rect x="-160" y="-28" width="320" height="56" rx="28" fill="#ffd65a" stroke="${INK}" stroke-width="4"/><text y="12" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="32" fill="${INK}">${AISLES[a].name}</text>`);
-      g.trayEl.querySelectorAll('button.aisle').forEach((b) => b.classList.toggle('on', b.dataset.a === a));
+      g.trayEl.querySelectorAll('button.aisle').forEach((b) => { b.classList.toggle('on', b.dataset.a === a); if (b.dataset.a === a) b.classList.remove('hint'); });
     };
     let trayCb = null;
     g.tray(aisles.map((a) => `<button class="aisle" data-a="${a}" aria-label="${AISLES[a].name}"><svg viewBox="-70 -70 140 140">${{ fruit: `<g transform="translate(-18 6) scale(.8)">${food('apple')}</g><g transform="translate(24 -4) scale(.7)">${food('banana')}</g>`, bakery: `<g transform="scale(.85)">${food('bread')}</g>`, dairy: `<g transform="translate(-18 0) scale(.75)">${food('milk')}</g><g transform="translate(26 18) scale(.6)">${food('cheese')}</g>`, home: `<g transform="translate(-16 0) scale(.8)">${food('soap')}</g><g transform="translate(24 10) scale(.6)">${food('sponge')}</g>` }[a]}</svg></button>`).join(''), (b) => trayCb && trayCb(b));
