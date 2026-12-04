@@ -77,7 +77,7 @@ export default {
     // shelves
     const shelfBack = g.sprite(`<rect x="-330" y="-190" width="660" height="390" rx="20" fill="#fffdf6" stroke="${INK}" stroke-width="5"/>${food('shelf', { w: 640 }).replace('<g ', '<g transform="translate(0 -10)" ')}${food('shelf', { w: 640 }).replace('<g ', '<g transform="translate(0 180)" ')}`, { x: 600, y: 370, layer: 'back' });
     const aisleSign = g.sprite('', { x: 600, y: 180, layer: 'mid' });
-    let shelfItems = [], cur = null;
+    let shelfItems = [], cur = null, hinted = null;
     const showAisle = (a) => {
       cur = a;
       shelfItems.forEach((s) => s.remove('none'));
@@ -85,7 +85,7 @@ export default {
       shelfItems = its.map((k, i) => {
         const row = i < 3 ? 0 : 1, col = row ? i - 3 : i, nRow = row ? its.length - 3 : Math.min(3, its.length);
         const sp = g.sprite(food(k) + HIT(56), { x: 600 + (col - (nRow - 1) / 2) * 190, y: row ? 480 : 300, s: 1.05, r: 72 });
-        sp.k = k; return sp;
+        sp.k = k; if (k === hinted) sp.glow(true); return sp;
       });
       aisleSign.draw(`<rect x="-160" y="-28" width="320" height="56" rx="28" fill="#ffd65a" stroke="${INK}" stroke-width="4"/><text y="12" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="32" fill="${INK}">${AISLES[a].name}</text>`);
       g.trayEl.querySelectorAll('button.aisle').forEach((b) => { b.classList.toggle('on', b.dataset.a === a); if (b.dataset.a === a) b.classList.remove('hint'); });
@@ -101,7 +101,7 @@ export default {
     await g.instruct('bunny', 'Find each thing and put it in the basket. Tap the pictures at the bottom to walk to another aisle!', { ar: 'ضعي الأشياء في السلة. انقري على الصور في الأسفل للانتقال إلى ممر آخر' });
     let wrongs = 0;
     const hintAisle = (k) => {
-      const a = aisleOf(k);
+      const a = aisleOf(k); hinted = k;
       g.trayEl.querySelectorAll('button.aisle').forEach((b) => b.classList.toggle('hint', b.dataset.a === a && a !== cur));
       shelfItems.forEach((s) => s.glow(s.k === k));
     };
@@ -139,13 +139,13 @@ export default {
       await item.to({ x: basket.x, y: basket.y - 60, s: 0.5 }, 0.3);
       item.remove('none');
       inBasket.push(item.k); drawBasket(); g.sfx('pop');
-      const ns = g.sprite(food(item.k) + HIT(56), { x: item.hx, y: item.hy, s: 1.05, r: 72, pop: true }); ns.k = item.k;
+      const ns = g.sprite(food(item.k) + HIT(56), { x: item.hx, y: item.hy, s: 1.05, r: 72, pop: true }); ns.k = item.k; if (item.k === hinted) ns.glow(true);
       shelfItems = shelfItems.map((s) => (s === item ? ns : s));
       it.got++; drawCard();
       await g.word(W(it.got), 'bunny');
       if (it.got === it.n) {
         it.tr.done(`${it.n} ${it.k}`); g.roundDone(); g.sfx('correct'); g.fx('sparkle', 520, 770, 8);
-        g.trayEl.querySelectorAll('button.aisle').forEach((b) => b.classList.remove('hint')); shelfItems.forEach((s) => s.glow(false)); wrongs = 0;
+        g.trayEl.querySelectorAll('button.aisle').forEach((b) => b.classList.remove('hint')); shelfItems.forEach((s) => s.glow(false)); wrongs = 0; hinted = null;
         const nx = nextNeeded();
         await g.say('bunny', `${W(it.n)} ${nm(it.k, it.n)}. Tick! ${nx ? `Next, ${W(nx.n)} ${nm(nx.k, nx.n)}.` : 'That is everything on our list!'}`, { expr: 'excited' });
       }

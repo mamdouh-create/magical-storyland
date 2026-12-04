@@ -54,7 +54,7 @@ export const ENVIRONMENTS = {
     ${hill(`M${L} 640 Q0 470 450 600 Q800 460 1200 590 Q1500 480 1700 560 V900 H${L}Z`, '#c9b8f0')}
     ${castleBuilding(600, 640, 0.95)}
     ${ground(720, '#8ee6a8', '#6fd38a')}
-    <path d="M520 900 Q560 800 600 730 Q640 800 680 900Z" fill="#ffe9c7" ${O}/>
+    <path d="M455 900 Q530 820 572 734 Q600 726 628 734 Q670 820 745 900Z" fill="#ffe9c7" ${O}/><g fill="#f5d6a8" opacity=".9"><ellipse cx="600" cy="760" rx="18" ry="6"/><ellipse cx="584" cy="800" rx="24" ry="8"/><ellipse cx="618" cy="846" rx="30" ry="9"/></g>
     ${tinyFlowers(760, 20)}${butterflies(2)}`,
   garden: (o) => `${sky('skyGarden', '#9fdcff', '#e6f8ff')}${sun(160, 130)}${clouds(4, 70)}${birds(2)}
     ${hill(`M${L} 620 Q200 500 600 600 Q1000 500 1700 600 V900 H${L}Z`, '#a7e9b9')}
