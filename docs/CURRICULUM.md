@@ -105,3 +105,65 @@ The grown-ups area marks these "no story yet". They are the natural next episode
 - **KG Math:** counting to 20 (K.CC.B.5), adding within 10 (K.OA.A.2), solid shapes (K.G.A.3), comparing size (K.MD.A.2)
 - **Grade 1 Math:** adding and subtracting within 20 (1.OA.C.6), story problems (1.OA.A.1), tens and ones (1.NBT.B.2), counting to 120 (1.NBT.A.1), comparing two-digit numbers (1.NBT.B.3), length (1.MD.A.1–2), halves and fourths (1.G.A.3), charts (1.MD.C.4)
 - **Science:** pushes and pulls (K-PS2-1, K-PS2-2), caring for the Earth (K-ESS3-3), sound and vibration (1-PS4-1), young animals and parents (1-LS3-1, 1-LS1-2), body parts and survival (1-LS1-1)
+
+## Skills practiced in the Magical Playground
+
+Guided games record what the child does, kept apart from story answers. Each record is marked as done alone, after a retry, or with help, and has the same skill ids as the stories. Free-play places record nothing academic, except the bakery's serving and cookie-shape orders and the market. Several skills listed above as having no story yet are now practiced in a game: syllables, KG and Grade 1 sight words, end punctuation, retelling a story, counting to 20, adding within 10, solid shapes, adding and subtracting within 20, story problems, tens and ones, comparing two-digit numbers, sound and vibration, and young animals and their parents.
+
+| Skill (standard) | Games and places |
+|---|---|
+| Adds within 10 using objects (CCSS K.OA.A.2) | Build the Star Bridge, Coin Shop, Unicorn Addition |
+| Adds within 20 (CCSS 1.OA.C.6) | Unicorn Addition |
+| Adds within 5 (CCSS K.OA.A.1, K.OA.A.5) | Kitty's Bakery, Unicorn Addition |
+| Answers questions about story details (CCSS SL.K.2, RL.K.1) | Hidden Object Adventures, Magical Treasure Hunt, Who Is Singing? |
+| Blends simple CVC words (cat, sun, hop) (CCSS RF.K.2d, RF.K.3) | Little Speller, Magical Word Train, Picture and Word Match |
+| Blends sounds including consonant blends (CCSS RF.1.2b) | Magical Word Train |
+| Builds and reads simple sentences (CCSS L.1.1j, RF.1.1a) | Sentence Builder |
+| Claps and counts syllables (CCSS RF.K.2b) | Twinkle Rhythm Echo |
+| Compares groups: more, fewer, same (CCSS K.CC.C.6) | More or Fewer Clouds |
+| Compares two-digit numbers (CCSS 1.NBT.B.3) | More or Fewer Clouds |
+| Continues simple patterns (Enrichment (pre-algebra)) | Princess Dress-Up Studio, Rainbow Painter & Patterns |
+| Counts by ones and tens toward 100 (CCSS K.CC.A.1) | Tens and Ones Builders |
+| Counts objects to 10 (CCSS K.CC.B.4, K.CC.B.5) | Butterfly Counting, Coin Shop, Kitty's Bakery, Magical Treasure Hunt, Mia's Little Supermarket, Mimi's Ocean Explorer, Number Tracing |
+| Counts objects to 20 (CCSS K.CC.B.5) | Butterfly Counting |
+| Finds the number that makes 10 (CCSS K.OA.A.4) | Build the Star Bridge |
+| Follows spoken directions (CCSS SL.K.2 (with Head Start ELOF)) | Kitty's Bakery, Mia's Little Supermarket |
+| Hears and recognizes rhyming words (CCSS RF.K.2a) | Rhyming Frogs |
+| Identifies characters, settings and events (CCSS RL.K.3) | Story Order |
+| Knows Grade 1 sight words (CCSS RF.1.3g) | Sentence Builder |
+| Knows Kindergarten sight words (the, a, I, see) (CCSS RF.K.3c) | Picture and Word Match |
+| Knows daily routines (Early childhood guidance) | My Day in Order, The Magical Clock |
+| Knows end punctuation (. ? !) (CCSS L.1.2b) | Sentence Builder |
+| Knows how plants grow (NGSS K-LS1-1, 1-LS1-1) | Magic Seed Garden |
+| Knows hygiene steps (National Health Education Standards PK-2) | My Day in Order, My Little Pets |
+| Knows ocean animals (Enrichment (supports K-ESS3-1)) | Mimi's Ocean Explorer |
+| Knows sh, ch, th sounds (CCSS RF.1.3a) | Magical Word Train |
+| Knows solid shapes (sphere, cube, cone) (CCSS K.G.A.3) | Shape Castle |
+| Knows sound comes from vibrations (NGSS 1-PS4-1) | Mystery Sound Boxes |
+| Knows sunlight warms the Earth (NGSS K-PS3-1) | Light and Shadow, Magic Seed Garden |
+| Knows the five senses (Enrichment (health science)) | Mystery Sound Boxes |
+| Knows what plants and animals need to live (NGSS K-LS1-1) | Magic Seed Garden, My Little Pets |
+| Listens and moves to rhythm (National Core Arts Standards MU:Pr4.2.K) | Fairy's Dance Party, Twinkle Rhythm Echo |
+| Matches animals to their homes (NGSS K-ESS3-1) | Animal Homes, Mimi's Ocean Explorer |
+| Matches letters to their sounds (CCSS RF.K.3a) | Flying Letter Catcher, Little Speller, Phonics Bubble Pop |
+| Matches young animals to parents (NGSS 1-LS3-1, 1-LS1-2) | Animal Homes |
+| Names flat shapes (CCSS K.G.A.2) | Kitty's Bakery, Magical Treasure Hunt, Shape Castle |
+| Prints upper- and lowercase letters (CCSS L.K.1a) | Letter Tracing |
+| Recognizes animals and their sounds (Enrichment) | Who Is Singing? |
+| Recognizes lowercase letters (CCSS RF.K.1d) | Flying Letter Catcher, Magic Memory Cards |
+| Recognizes uppercase letters (CCSS RF.K.1d) | Flying Letter Catcher, Phonics Bubble Pop |
+| Recognizes written numbers 0–20 (CCSS K.CC.A.3) | Butterfly Counting, Magic Memory Cards |
+| Retells a story in order (CCSS RL.1.2) | Story Order |
+| Shows kindness and helping (Early childhood SEL (CASEL)) | My Little Pets |
+| Solves story problems (CCSS 1.OA.A.1) | Coin Shop, Cupcake Take-Away, Mia's Little Supermarket |
+| Sorts objects into groups (CCSS K.MD.B.3) | Color Sorting, Mia's Little Supermarket |
+| Sorts words and understands everyday vocabulary (CCSS L.K.5a, L.K.5c) | Color Sorting, Hidden Object Adventures, Kitty's Bakery, Magic Memory Cards, Magical Treasure Hunt, Mia's Dollhouse, Mia's Little Supermarket, Picture and Word Match, Princess Dress-Up Studio, Rainbow Painter & Patterns |
+| Subtracts within 20 (CCSS 1.OA.C.6) | Cupcake Take-Away |
+| Subtracts within 5 (CCSS K.OA.A.1, K.OA.A.5) | Cupcake Take-Away, Kitty's Bakery |
+| Tells time to the hour and half-hour (CCSS 1.MD.B.3) | My Day in Order, The Magical Clock |
+| Understands light and shadows (NGSS 1-PS4-2, 1-PS4-3) | Light and Shadow |
+| Understands tens and ones (CCSS 1.NBT.B.2) | Tens and Ones Builders |
+| Uses position words (above, below, beside) (CCSS K.G.A.1) | Hidden Object Adventures, Magical Treasure Hunt, Mia's Dollhouse, Moving Picture Puzzles |
+| Writes numbers 0–20 (CCSS K.CC.A.3) | Number Tracing |
+
+53 skills are practiced in at least one game. Full details of each game are in `docs/PLAYGROUND.md`.

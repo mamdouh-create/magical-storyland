@@ -159,7 +159,7 @@ export default {
     const desk = g.sprite(`<rect x="-200" y="-30" width="400" height="200" rx="20" fill="#c9a7f5" stroke="${INK}" stroke-width="5"/><rect x="-200" y="-40" width="400" height="26" rx="10" fill="#4a3b6b"/>`, { x: 760, y: 500, layer: 'back' });
     const reg = g.sprite(food('register', { text: '0' }), { x: 840, y: 400, s: 0.8, layer: 'mid' });
     await g.say('bella', 'Hello! Welcome to my till. Let me scan your shopping.', { expr: 'excited' });
-    bunny.to(270, 880, 0.6).catch(() => {});
+    bunny.to(300, 880, 0.6).catch(() => {});
     await basket.to({ x: 420, y: 560, s: 1 }, 0.5);
     const counted = [];
     let total = 0;
