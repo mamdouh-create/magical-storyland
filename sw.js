@@ -1,5 +1,5 @@
 // Offline support: cache the app shell on install, serve cache-first, refresh in background.
-const CACHE = 'storyland-v3';
+const CACHE = 'storyland-v4';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'js/app.js', 'js/util.js', 'js/audio.js', 'js/progress.js', 'js/castle.js', 'js/parent.js', 'js/studio.js', 'js/art/characters.js',

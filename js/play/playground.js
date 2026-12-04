@@ -66,7 +66,9 @@ function mapSVG() {
         <ellipse cx="0" cy="6" rx="150" ry="22" fill="#3b2340" opacity=".12"/>
         <g class="bldg">${BUILD[p.id]()}</g>
         <g transform="translate(${side * 128} -4) scale(${0.28 * (c.scale || 0.8) / 0.8})"><g class="rig pose-${c.float ? 'float' : 'idle'}" style="--bd:${(x + y) % 3}s"><g class="bob">${drawCharacter(p.host, { avatar: app.avatar })}</g></g></g>
-        <text class="label" y="80" text-anchor="middle">${esc(SHORT[p.id].replace('{name}', app.name))}</text></g>`; }).join('')}
+        </g>`; }).join('')}
+    ${PLACES.map((p) => { const [x, y] = MAP_POS[p.id]; // labels drawn last so a tall building below never covers them
+      return `<g class="place" data-id="${p.id}" aria-hidden="true" transform="translate(${x} ${y})"><text class="label" y="80" text-anchor="middle">${esc(SHORT[p.id].replace('{name}', app.name))}</text></g>`; }).join('')}
   </svg>`;
 }
 
@@ -99,7 +101,8 @@ export function openPlayground() {
   s.querySelector('.back').onclick = () => { lastScroll = 0; home(); };
   s.querySelector('.hear').onclick = () => say('Welcome to the Magical Playground! Tap a place or a game to play.', 'twinkle');
   s.querySelector('.journey-btn').onclick = () => { say("Today's magical adventure!"); openJourney(); };
-  s.querySelectorAll('.place').forEach((g) => (g.onclick = () => {
+  s.querySelectorAll('.place').forEach((lbl) => (lbl.onclick = () => {
+    const g = s.querySelector(`.place[role="button"][data-id="${lbl.dataset.id}"]`); // a tap on a label acts on its building
     const p = byId(g.dataset.id);
     g.classList.remove('hop'); void g.getBBox(); g.classList.add('hop'); audio.sfx('door');
     const rig = g.querySelector('.rig'); rig.setAttribute('class', 'rig pose-wave');
