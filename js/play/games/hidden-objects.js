@@ -5,6 +5,7 @@
 // The scene engine (hidingSpot, seek) is exported and reused by the Magical Treasure Hunt place.
 import { INK } from '../../art/characters.js';
 import { css } from '../kit.js';
+import { drawProp } from '../../art/props.js';
 import { animal } from '../art/animals.js';
 
 css('hidden-objects', `
@@ -105,7 +106,7 @@ const NAMES = { crown: 'the crown', gem: 'a gem', cat: 'the castle cat', toy: 't
 const L = (spots, finds) => ({ spots, finds });
 export default {
   levels: [
-    { name: 'The castle', env: 'castle', ...L([
+    { name: 'The castle', env: 'castle', story: 'missing-crown', ...L([
       { id: 'pc', type: 'curtain', x: 400, y: 330, color: 'purple', hides: 'crown' }, { id: 'gc', type: 'curtain', x: 800, y: 330, color: 'green', hides: null },
       { id: 'ch', type: 'chest', x: 380, y: 660, color: 'brown', hides: 'gem', thingOpts: { color: 'blue' } }, { id: 'bed', type: 'bed', x: 690, y: 690, color: 'pink', hides: 'cat' },
       { id: 'dr', type: 'door', x: 600, y: 320, color: '#c9a7f5', hides: 'gem', thingOpts: { color: 'red' }, shape: 'heart' },
@@ -146,7 +147,7 @@ export default {
       ['rug', 'A star is under the purple rug.', 'النجمة تحت السجادة'], ['tl', 'The drum is in the box with a triangle.', 'الطبل في الصندوق ذي المثلث'],
     ]) },
   ],
-  levelArt: (lv) => `<g transform="scale(.5)">${({ castle: '<g transform="translate(0 30)">' + `<rect x="-60" y="-80" width="120" height="110" rx="10" fill="#c9a7f5" stroke="${INK}" stroke-width="7"/><path d="M-70 -80 L0 -130 L70 -80Z" fill="#ff8fb8" stroke="${INK}" stroke-width="7"/>` + '</g>' })[lv.env] || `<path d="M-70 -50 Q-70 -100 0 -100 Q70 -100 70 -50Z" fill="#b07a52" stroke="${INK}" stroke-width="7"/><rect x="-70" y="-50" width="140" height="80" rx="8" fill="#b07a52" stroke="${INK}" stroke-width="7"/>`}</g>`,
+  levelArt: (lv) => `<g transform="scale(.5)">${({ castle: '<g transform="translate(0 30)">' + `<rect x="-60" y="-80" width="120" height="110" rx="10" fill="#c9a7f5" stroke="${INK}" stroke-width="7"/><path d="M-70 -80 L0 -130 L70 -80Z" fill="#ff8fb8" stroke="${INK}" stroke-width="7"/>` + '</g>' })[lv.env] || ({ bedroom: 'bed', garden: 'flower', bakery: 'cupcake', home: 'ball' }[lv.env] ? `<g transform="scale(${lv.env === "bedroom" ? 0.85 : 1.6})">${drawProp({ bedroom: 'bed', garden: 'flower', bakery: 'cupcake', home: 'ball' }[lv.env], {})}</g>` : '') || `<path d="M-70 -50 Q-70 -100 0 -100 Q70 -100 70 -50Z" fill="#b07a52" stroke="${INK}" stroke-width="7"/><rect x="-70" y="-50" width="140" height="80" rx="8" fill="#b07a52" stroke="${INK}" stroke-width="7"/>`}</g>`,
 
   async play(g, lv) {
     g.setEnv(lv.env);

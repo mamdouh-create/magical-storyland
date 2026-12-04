@@ -1,8 +1,8 @@
 # QA report
 
-This report covers what was actually tested and how, as of 3 December 2026.
+This report covers what was actually tested and how. The stories were tested on 3 December 2026; the Magical Playground, on 4 December 2026, is covered in its own section below.
 
-**Short version:** everything below was tested in a desktop browser (Chromium, inside the Claude desktop app), including a simulated 375×812 phone screen. Nothing was tested on a real iPhone, Android phone or tablet. Real-device testing is still to do; there is a checklist at the end.
+**Short version:** everything below was tested in a desktop browser (Chromium, in the Claude desktop app for the stories and headless Chromium for the playground), including simulated phone screens. Nothing was tested on a real iPhone, Android phone or tablet. Real-device testing is still to do; there is a checklist at the end.
 
 ## Automated checks
 
@@ -39,7 +39,45 @@ This report covers what was actually tested and how, as of 3 December 2026.
 | Parent area | Overview, Learning, Settings, Studio and Data tabs | Shows real recorded data |
 | Story Studio | Free builder story made, previewed (no records written) and approved | Works. Template stories are short, about 1–2 minutes. |
 
-## Not tested
+
+## Magical Playground (4 December 2026)
+
+All of this was run with Playwright in headless Chromium on a cloud machine. Phones were simulated at 390×844 portrait and 844×390 landscape. Sound was muted and the games ran at up to 8× speed. **No real phone or tablet was used, and no voice or music was heard.**
+
+| Check | How | Result |
+|---|---|---|
+| Every game and place loads at every level | Script opens all 40 entries and all 176 levels, records script errors and screenshots each one | 176 of 176 open with no errors (dress-up opens on a menu by design) |
+| Played to the end card | Scripted taps and drags, including tap-then-tap instead of dragging, and deliberate wrong answers so hints and glows run | Every game reached its end card on at least one level; most on every level (details below) |
+| Existing stories still work | `dev/autoplay.html` on all 26 episodes after the playground changes | 26 of 26 finish |
+| Main paths in the real app | Home → Playground → game tile → level picker → game → home button; map → My Little Pets; Today's Magical Adventure; story sheet → "Play in the story world" | All work. The adventure shows 4 steps at the "standard" length. |
+| Offline | Service worker on 127.0.0.1: 80 files cached, network cut, then home, playground and 8 games and places opened through the app | All open offline |
+| Landscape phone | Screenshots of 8 games and places at 844×390 | Fixed (below), then all play areas visible |
+
+**Played to the end card, by game:**
+- Every level: picture-word, daily-routine, magic-clock, bridge-ten, shape-match, rainbow-pattern, coin shop, supermarket, all science games, hidden objects, rhythm.
+- Some levels: letter catcher (level 1), letter tracing (level 1), color-sort (levels 1–5; level 6 ran past the time limit), phonics bubbles, word train, rhyme frogs, spelling, sentence, story order (including a recap of a real episode), memory cards, butterfly count, unicorn adding, cupcake subtraction, comparing numbers, tens and ones.
+- Free-play places (bakery, dress-up, pets, dollhouse, art studio, dance party) were played through every activity. Art studio drawings were saved, and pets, dollhouse and outfits were saved and reloaded.
+
+**Bugs found and fixed during playground testing:**
+- **Answers chose themselves:** in tap-to-answer questions, a helper shadowed the "wait for the child's tap" step, so some questions answered themselves at random. This affected the sentence game, the ocean explorer and number questions. Fixed in the shared game kit.
+- **Animation setting crash:** passing an animation option to a picture replaced its animate function, so color-sort stopped after the first correct answer.
+- **Characters blocking taps:** a host character standing in front of an object swallowed the child's tap. Characters now let taps through while the game waits for an answer.
+- **Hidden play areas in landscape:** on landscape phones, the caption and tray covered the bottom of the play area, hiding the baskets, jigsaw pieces and tens-ones blocks. They now sit below the play area.
+- **Story button missed its level:** "The Missing Crown" opened the hidden-objects level list instead of its castle level. Fixed, and the level cards now have their own pictures.
+- **Coins blocking the counter:** in the coin shop, coins already on the counter blocked taps on it after about three coins.
+- **Plate couldn't be handed over:** in the bakery, a child who taps instead of dragging couldn't hand over the plate. There is now a counter bell.
+- **Builders' own fixes:** tiny tap targets were enlarged (picture-word, butterflies in the jar, gems), plus several layout fixes found in screenshots.
+- **Castle path art:** the path in the shared castle background looked like a plain triangle. It is now a path with stepping stones.
+- **Child's name in the source:** two place titles had the child's name in the code. They now use the name typed in on the device.
+
+**Not tested for the playground:**
+- **Real devices:** touch feel, small-finger accuracy, and performance on older phones.
+- **Voices:** voice timing and Arabic help with a real Arabic voice. The Arabic lines are short summaries and have not been checked by a native speaker.
+- **Sound-based levels:** listening levels such as animal sounds and sound boxes were only run muted. Sound boxes also shows the vibrations, but the animal-sound levels need sound.
+- **Daily limit:** the daily time limit and the break offers during long free play were checked in code and in short runs, not over a full day.
+- **Educational review:** no teacher has reviewed the games or the skill mapping.
+
+## Not tested (stories)
 
 - **Real devices:** iPhone Safari, Android Chrome and tablets, including touch feel, "Add to Home Screen" install and the home-screen icon.
 - **Real voices:** all automated runs were muted. Speech was heard only briefly in the desktop browser. Voice quality and which voice each phone picks will vary.
@@ -56,5 +94,7 @@ This report covers what was actually tested and how, as of 3 December 2026.
 2. Complete setup and play one full story with sound on. Check the voices, the music volume and that the subtitles stay readable.
 3. Put the phone in airplane mode, reopen the app, and play a story offline.
 4. Try both portrait and landscape.
+4a. Open the Magical Playground. Play one level of three different games with a finger, using both dragging and tap-then-tap, and listen to the instructions and the ear (repeat) button.
+4b. Turn on Arabic help in Settings and check the ع button on a phone that has an Arabic voice.
 5. Turn on "Calm motion" and audio-only mode, then play a bedtime story with the screen off.
 6. In the parent area, export the data, then import it on a second device.
