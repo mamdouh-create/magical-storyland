@@ -96,7 +96,7 @@ class Engine {
   applySettings(s) {
     if (s) Object.assign(this.settings, s);
     if (!this.ctx) return;
-    const m = this.settings.muted ? 0 : 1;
+    const m = this.settings.muted ? 0 : (this.settings.master ?? 1);
     this.master.gain.value = m;
     this.musicGain.gain.value = this.settings.music * 0.5;
     this.sfxGain.gain.value = this.settings.sfx;
@@ -261,6 +261,32 @@ class Engine {
       case 'ribbit': [0, 0.15].forEach((o) => setTimeout(() => noise(0.1, 700, 8, 0.4), o * 1000)); break;
       case 'roar': noise(0.9, 250, 1.5, 0.35, 'bandpass', 150); sweep(160, 90, 0.9, 'sawtooth', 0.08); break;
       case 'neigh': { const { o } = sweep(900, 500, 0.9, 'sawtooth', 0.08); const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 14; lg.gain.value = 80; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + 1); break; }
+      // ---- playground additions ----
+      case 'woof': [0, 0.28].forEach((o) => setTimeout(() => { const { o: os, g } = sweep(420, 260, 0.16, 'sawtooth', 0.14); const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; os.disconnect(); os.connect(f); f.connect(g); }, o * 1000)); break;
+      case 'squeak': [0, 0.14].forEach((o) => setTimeout(() => sweep(1800, 2600, 0.07, 'sine', 0.15), o * 1000)); break;
+      case 'oink': [0, 0.22].forEach((o) => setTimeout(() => { const { o: os, g } = sweep(260, 200, 0.18, 'sawtooth', 0.16); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 3; os.disconnect(); os.connect(f); f.connect(g); }, o * 1000)); break;
+      case 'chomp': [0, 0.18, 0.36].forEach((o) => setTimeout(() => noise(0.09, 500, 2, 0.35), o * 1000)); break;
+      case 'scrub': noise(0.5, 2500, 1.5, 0.12, 'bandpass', 3500); break;
+      case 'coin': seq(['B5', 'E6'], 0.07, 'bells', 0.2); break;
+      case 'cash': seq(['C6', 'E6', 'G6', 'C7'], 0.05, 'bells', 0.18); noise(0.2, 5000, 2, 0.08, 'highpass'); break;
+      case 'ding': seq(['A6'], 0.4, 'bells', 0.22); break;
+      case 'giggle': [0, 0.1, 0.2, 0.3].forEach((o, i) => setTimeout(() => sweep(900 + i * 60, 1200 + i * 80, 0.06, 'sine', 0.12), o * 1000)); break;
+      case 'purr': { const o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 60; l.frequency.value = 22; lg.gain.value = 0.08; l.connect(lg); lg.connect(g.gain); g.gain.value = 0.05; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300; o.connect(f); f.connect(g); g.connect(d); o.start(t); l.start(t); o.stop(t + 1.2); l.stop(t + 1.2); break; }
+      case 'trumpet': { const { o } = sweep(300, 520, 0.6, 'sawtooth', 0.1); o.frequency.exponentialRampToValueAtTime(380, t + 0.9); break; }
+      case 'monkey': [0, 0.12, 0.24, 0.36].forEach((o, i) => setTimeout(() => sweep(600 + (i % 2) * 300, 1100, 0.08, 'square', 0.06), o * 1000)); break;
+      case 'whale': { const { o } = sweep(200, 420, 1.2, 'sine', 0.25); o.frequency.exponentialRampToValueAtTime(180, t + 2); break; }
+      case 'click': sweep(1500, 1200, 0.03, 'square', 0.1); break;
+      case 'snap': noise(0.06, 3000, 1, 0.3, 'highpass'); seq(['E6'], 0.05, 'xylo', 0.15); break;
+      case 'slide': sweep(300, 900, 0.35, 'triangle', 0.15); break;
+      case 'fanfare': seq(['G5', 'C6', 'E6', 'G6'], 0.1, 'piano', 0.22); break;
+      case 'shaker': [0, 0.12, 0.24].forEach((o) => setTimeout(() => noise(0.08, 6000, 1, 0.18, 'highpass'), o * 1000)); break;
+      case 'triangle': seq(['E7'], 0.8, 'bells', 0.12); break;
+      case 'oven': seq(['C6', 'G6'], 0.2, 'bells', 0.2); break;
+      case 'mix': noise(0.7, 900, 2, 0.12, 'bandpass', 1400); break;
+      case 'sizzle': noise(1.0, 4000, 1, 0.08, 'highpass'); break;
+      case 'stamp': this.drum('kick', t, 0.3, d); noise(0.05, 2000, 1, 0.15); break;
+      case 'zip': sweep(400, 2000, 0.18, 'sawtooth', 0.05); break;
+      case 'twinkle': seq(['C7', 'G6', 'E7', 'C7'], 0.09, 'bells', 0.08); break;
       default: seq(['C6'], 0.1, 'bells', 0.15);
     }
   }
@@ -326,6 +352,24 @@ class Engine {
       this.duck(true);
       speechSynthesis.speak(u);
     }).then(() => { this.duck(false); this.speaking = null; });
+  }
+  // One instrument note now (virtual instruments, rhythm games). n: 'C5' or Hz.
+  tone(n, inst = 'piano', dur = 0.5, vel = 0.3) { if (!this.ctx) return; this.note(typeof n === 'number' ? n : freq(n), this.ctx.currentTime + 0.01, dur, inst, vel, this.sfxGain); }
+  drumHit(kind = 'kick', vel = 0.5) { if (this.ctx) this.drum(kind, this.ctx.currentTime + 0.01, vel, this.sfxGain); }
+  setMaster(v) { this.settings.master = v; this.applySettings(); }
+  // Optional Arabic help: uses an Arabic device voice when one exists. Returns false if none.
+  hasArabic() { try { return speechSynthesis.getVoices().some((v) => /^ar/i.test(v.lang)); } catch { return false; } }
+  speakAr(text) {
+    return new Promise((resolve) => {
+      if (!('speechSynthesis' in window) || this.settings.muted || this.settings.voice === 0) return resolve(false);
+      const v = speechSynthesis.getVoices().find((x) => /^ar/i.test(x.lang));
+      if (!v) return resolve(false);
+      this.stopSpeech();
+      const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.9 * this.settings.rate; u.volume = this.settings.voice;
+      const g = setTimeout(() => resolve(true), 15000);
+      u.onend = u.onerror = () => { clearTimeout(g); resolve(true); };
+      speechSynthesis.speak(u);
+    });
   }
   stopSpeech() { if (this.speaking) this.speaking.cancel(); try { speechSynthesis.cancel(); } catch {} }
   suspend() { this.stopSpeech(); if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }

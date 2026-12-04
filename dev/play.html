@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Playground dev launcher</title>
+<link rel="stylesheet" href="../css/app.css"></head>
+<body><div id="app"></div>
+<script type="module">
+// Dev launcher: /dev/play.html?g=<game-or-place-id>&l=<level index>&mute=1
+// Opens one playground module directly (needs a profile; creates a throwaway one on localhost).
+import { store } from '../js/util.js';
+import { audio } from '../js/audio.js';
+if (!store.get('profile')) store.set('profile', { name: 'Mia', salt: 'x', pinHash: 'x', created: Date.now() });
+const q = new URLSearchParams(location.search);
+if (q.get('mute')) store.set('settings', { ...store.get('settings', {}), voice: 0, music: 0, sfx: 0 });
+const { byId, loadDef } = await import('../js/play/catalog.js');
+const { runGame } = await import('../js/play/kit.js');
+const meta = byId(q.get('g'));
+if (!meta) { document.body.innerHTML = '<p style="padding:20px">Unknown id. Try ?g=letter-catcher</p>'; }
+else {
+  const b = document.createElement('button'); b.textContent = 'Start ' + meta.title; b.style.cssText = 'font-size:28px;padding:20px;margin:40px';
+  document.getElementById('app').append(b);
+  const start = async () => { audio.unlock(); const def = await loadDef(meta); window.__def = def; runGame(meta, def, { index: +(q.get('l') || 0), onExit: () => { document.getElementById('app').innerHTML = '<p style="padding:20px;font-size:24px">Exited</p>'; window.__exited = true; } }); };
+  b.onclick = start; if (q.get('auto')) start();
+}
+</script></body></html>

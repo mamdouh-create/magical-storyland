@@ -594,6 +594,7 @@ export function icon(name) {
     speaker: '<path d="M4 9 H8 L13 5 V19 L8 15 H4Z"/><path d="M16 8 Q19 12 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
     moon: '<path d="M15 3 A9 9 0 1 0 21 15 A7 7 0 1 1 15 3Z"/>',
     star: '<path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9Z"/>',
+    game: '<path d="M7 7 H17 A5 5 0 0 1 22 12 V14 A4 4 0 0 1 15 16.5 L14 15 H10 L9 16.5 A4 4 0 0 1 2 14 V12 A5 5 0 0 1 7 7Z"/><path d="M6 10 V14 M4 12 H8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11" r="1.4" fill="#fff"/><circle cx="18.5" cy="13.5" r="1.4" fill="#fff"/>',
   }[name] || '';
   return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`;
 }

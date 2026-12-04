@@ -10,6 +10,8 @@ The child's name is typed in by a grown-up on first launch and stored only on th
 |---|---|
 | **Stories** | Animated episodes in 7 series. Characters move, talk with highlighted subtitles, and stop to let the child count, choose, find or decide. |
 | **Songs** | 22 original sing-along songs, each also playable on its own. |
+| **Magical Playground** | A map of 8 places to play (Kitty's Bakery, Princess Dress-Up Studio, My Little Pets, [child]'s Dollhouse, Unicorn Art Studio, Fairy's Dance Party, Magical Treasure Hunt, Little Supermarket) plus 32 guided learning games with about 170 levels. Every major story has a "Play in the story world" button that opens a linked game. See `docs/PLAYGROUND.md`. |
+| **Today's Magical Adventure** | An optional daily path: a story, telling it back, a linked game, then making or moving. The parent sets the length; the child can pick, skip or stop at any time. |
 | **My Magical Castle** | A room the child decorates: souvenirs from finished stories, wall colors, a plant that grows, kittens, a music box, an avatar dress-up and a drawing pad. |
 | **Grown-ups area** (PIN) | Weekly summary, skill progress against Common Core and NGSS, settings, story previews, data export and delete, and the Story Studio. |
 | **Story Studio** (PIN) | Makes new stories with a free built-in builder, or with Claude if the parent adds their own API key. Every new story is checked automatically and stays hidden until a parent previews and approves it. |
@@ -30,6 +32,7 @@ Developer pages, served by the same server:
 
 - `/dev/gallery.html`: every character, prop and world. Add `?pose=dance&expr=excited&talk=1` to check animations.
 - `/dev/validate.html`: strict check of every episode (unknown props, characters off stage, missing answers, skill ids, estimated length).
+- `/dev/play.html?g=<game-or-place-id>&l=<level>&mute=1&auto=1&speed=8`: opens one playground game or place directly, on a throwaway profile.
 - `/?ep=<episode-id>&speed=8`: fast-forward test of one episode. This only works on `localhost`, and voices must be turned off in Settings for the speed-up to apply to speech.
 
 ## Deploy
@@ -56,6 +59,11 @@ js/progress.js                            observations, skill status, recommenda
 js/data/curriculum.js                     about 75 skills mapped to CCSS / NGSS codes
 js/content/*.js                           episodes (one file per series) and songs
 js/castle.js, js/parent.js, js/studio.js  castle, grown-ups area, story studio
+js/play/kit.js                            game stage: actors, sprites, speech, drag/tap input, retries, hints, records
+js/play/catalog.js                        every place and game, its skills, objective and linked stories
+js/play/playground.js, js/play/journey.js the playground map, level picker and Today's Magical Adventure
+js/play/games/*.js, js/play/places/*.js   one file per game or place
+js/play/art/*.js                          extra drawings used by the games
 ```
 
 ### Characters and animation
@@ -105,4 +113,5 @@ Hosting is free on any of the static hosts above. No paid service is turned on b
 - **Episode count:** the library is well below the 60-episode target in the brief. The aim was fewer, complete, checked episodes. See `docs/CURRICULUM.md` for the list.
 - **No cloud sync:** each device keeps its own records. Use Export / Import in the grown-ups area to move them.
 - **Not independently validated:** curriculum codes are mapped by hand and have not been reviewed by an educator.
+- **Games are judged by taps and drags, not timing.** Nothing depends on speed. Results recorded from guided games are kept apart from story answers, and each is marked as done alone, after a retry, or with help.
 - **Testing** was done in a desktop browser and a simulated phone screen. See `docs/QA.md` for exactly what was and wasn't tested.

@@ -341,3 +341,5 @@ export function drawCharacter(id, opts = {}) {
   if (!c) return '';
   return c.draw(opts.avatar);
 }
+// Building blocks shared with the Magical Playground (dolls, pets, dress-up).
+export { face, girlHead, hairBack };

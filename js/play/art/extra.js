@@ -1,0 +1,73 @@
+// Extra picture-word art shared by playground games (CVC words, rhyming pairs, everyday objects).
+// Same style as art/props.js: drawn around (0,0), about 100 units across, ink outline.
+// extraProp(kind, opts) returns markup, or undefined when the kind is not here (kit falls back to props.js).
+import { star, INK } from '../../art/characters.js';
+const O = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const eyes = (x = 10, y = 0, r = 4) => `<circle cx="${-x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/>`;
+const smile = (y = 10, w = 7) => `<path d="M${-w} ${y} q${w} ${w * 0.8} ${2 * w} 0" fill="none" stroke-width="3"/>`;
+
+export const EXTRA = {
+  cat: () => `<g ${O}><path d="M-40 -20 L-36 -58 L-14 -36Z M40 -20 L36 -58 L14 -36Z" fill="#ffc6dc"/><ellipse cy="0" rx="46" ry="40" fill="#ffd1e3"/>${eyes(16, -4, 6)}<path d="M-4 8 L4 8 L0 13Z" fill="#ff7aa8" stroke-width="2"/>${smile(16, 6)}<path d="M-24 10 L-52 6 M-24 16 L-50 20 M24 10 L52 6 M24 16 L50 20" stroke-width="2.5"/></g>`,
+  pig: () => `<g ${O}><path d="M-36 -26 L-40 -52 L-16 -38Z M36 -26 L40 -52 L16 -38Z" fill="#ffb3c8"/><ellipse rx="48" ry="40" fill="#ffc6d6"/>${eyes(18, -10, 5)}<ellipse cy="12" rx="18" ry="13" fill="#ff9fbb"/><circle cx="-6" cy="12" r="3" fill="${INK}" stroke="none"/><circle cx="6" cy="12" r="3" fill="${INK}" stroke="none"/></g>`,
+  dog: () => `<g ${O}><ellipse cx="-38" cy="-6" rx="14" ry="28" fill="#b07a52"/><ellipse cx="38" cy="-6" rx="14" ry="28" fill="#b07a52"/><ellipse rx="40" ry="38" fill="#e3b072"/>${eyes(14, -8, 5)}<ellipse cy="10" rx="9" ry="7" fill="${INK}"/>${smile(20, 6)}</g>`,
+  fox: () => `<g ${O}><path d="M-44 -40 L-20 -14 L-46 0Z M44 -40 L20 -14 L46 0Z" fill="#ff8a3d"/><path d="M-46 -10 Q-40 30 0 44 Q40 30 46 -10 Q20 -30 0 -30 Q-20 -30 -46 -10Z" fill="#ffa94d"/><path d="M-30 14 Q0 30 30 14 Q14 44 0 44 Q-14 44 -30 14Z" fill="#fff"/>${eyes(14, -4, 5)}<circle cy="30" r="5" fill="${INK}"/></g>`,
+  box: (o) => `<g ${O}><path d="M-46 -20 L0 -40 L46 -20 L46 30 L0 50 L-46 30Z" fill="${o.color || '#e3b072'}"/><path d="M-46 -20 L0 0 L46 -20 M0 0 V50" fill="none"/><path d="M-46 -20 L-60 -40 L-14 -60 L0 -40" fill="#f0c88a"/></g>`,
+  bus: () => `<g ${O}><rect x="-60" y="-40" width="120" height="66" rx="14" fill="#ffd65a"/><rect x="-50" y="-30" width="28" height="24" rx="4" fill="#cfe8ff"/><rect x="-14" y="-30" width="28" height="24" rx="4" fill="#cfe8ff"/><rect x="22" y="-30" width="28" height="24" rx="4" fill="#cfe8ff"/><circle cx="-34" cy="28" r="13" fill="${INK}"/><circle cx="34" cy="28" r="13" fill="${INK}"/><path d="M-60 6 H60" stroke-width="3"/></g>`,
+  car: (o) => `<g ${O}><path d="M-60 20 L-56 -6 Q-50 -14 -36 -16 L-22 -40 H22 L40 -16 Q56 -12 60 0 L60 20Z" fill="${o.color || '#ff5a6e'}"/><path d="M-16 -32 H0 V-16 H-26Z M8 -32 H18 L30 -16 H8Z" fill="#cfe8ff" stroke-width="3"/><circle cx="-34" cy="22" r="13" fill="${INK}"/><circle cx="34" cy="22" r="13" fill="${INK}"/></g>`,
+  boat: () => `<g ${O}><path d="M-60 10 H60 L44 40 H-44Z" fill="#5ab0ff"/><path d="M0 6 V-56" stroke-width="5"/><path d="M4 -52 L44 0 H4Z" fill="#fff"/><path d="M-4 -40 L-36 0 H-4Z" fill="#ff9fc4"/></g>`,
+  jet: () => `<g ${O}><path d="M-60 0 Q-20 -14 50 -8 Q66 0 50 8 Q-20 14 -60 0Z" fill="#cfe8ff"/><path d="M-6 -6 L-26 -40 L-10 -40 L18 -6Z M-6 6 L-26 40 L-10 40 L18 6Z M-50 -2 L-62 -24 L-52 -24 L-38 -4Z" fill="#5ab0ff"/><circle cx="34" cy="-2" r="4" fill="${INK}" stroke="none"/></g>`,
+  van: () => `<g ${O}><path d="M-60 24 V-30 Q-60 -40 -50 -40 H30 Q46 -40 52 -20 L60 0 V24Z" fill="#8fe3b0"/><path d="M30 -32 Q42 -32 46 -14 H30Z" fill="#cfe8ff" stroke-width="3"/><circle cx="-34" cy="26" r="12" fill="${INK}"/><circle cx="34" cy="26" r="12" fill="${INK}"/></g>`,
+  bike: () => `<g ${O}><circle cx="-36" cy="18" r="24" fill="none"/><circle cx="36" cy="18" r="24" fill="none"/><path d="M-36 18 L-8 -20 L24 -20 L36 18 M-8 -20 L4 18 L24 -20 M-14 -30 H4 M24 -20 L20 -36 H32" fill="none" stroke="#ff6fa5" stroke-width="6"/></g>`,
+  pen: () => `<g ${O} transform="rotate(-35)"><rect x="-12" y="-56" width="24" height="90" rx="6" fill="#5ab0ff"/><path d="M-12 34 L0 58 L12 34Z" fill="#ffe0b0"/><path d="M-3 52 L0 58 L3 52Z" fill="${INK}"/><rect x="-12" y="-56" width="24" height="18" rx="6" fill="#2f7fd0"/></g>`,
+  jam: () => `<g ${O}><rect x="-36" y="-30" width="72" height="72" rx="14" fill="#ff5a6e"/><rect x="-40" y="-46" width="80" height="20" rx="6" fill="#ffd65a"/><rect x="-22" y="-4" width="44" height="28" rx="6" fill="#fff" stroke-width="3"/><circle cx="0" cy="10" r="6" fill="#ff5a6e" stroke="none"/></g>`,
+  fan: () => `<g ${O}><path d="M0 48 V8 M-24 54 H24" stroke-width="6"/><circle cy="-14" r="40" fill="#cfe8ff"/><g class="spin-slow"><path d="M0 -14 Q-10 -46 10 -50 Q12 -30 0 -14Z M0 -14 Q30 -22 34 0 Q14 0 0 -14Z M0 -14 Q-28 0 -20 16 Q-6 6 0 -14Z" fill="#5ab0ff"/></g><circle cy="-14" r="6" fill="${INK}"/></g>`,
+  bug: () => `<g ${O}><circle cx="0" cy="-34" r="16" fill="${INK}"/><ellipse rx="42" ry="38" fill="#ff5a6e"/><path d="M0 -38 V38" fill="none"/><circle cx="-18" cy="-8" r="8" fill="${INK}" stroke="none"/><circle cx="18" cy="-4" r="7" fill="${INK}" stroke="none"/><circle cx="-14" cy="20" r="6" fill="${INK}" stroke="none"/><circle cx="16" cy="22" r="8" fill="${INK}" stroke="none"/><circle cx="-6" cy="-38" r="3" fill="#fff" stroke="none"/><circle cx="6" cy="-38" r="3" fill="#fff" stroke="none"/></g>`,
+  ant: () => `<g ${O}><circle cx="-34" cy="-6" r="16" fill="#8a5a3b"/><circle cx="0" cy="0" r="14" fill="#8a5a3b"/><ellipse cx="32" cy="4" rx="22" ry="17" fill="#8a5a3b"/><path d="M-6 10 L-16 34 M4 12 L6 36 M14 10 L26 32 M-40 -20 L-50 -42 M-30 -20 L-26 -44" fill="none"/><circle cx="-38" cy="-8" r="3" fill="#fff" stroke="none"/></g>`,
+  log: () => `<g ${O}><rect x="-56" y="-22" width="104" height="44" rx="10" fill="#b07a52"/><ellipse cx="48" rx="16" ry="22" fill="#e3b072"/><ellipse cx="48" rx="7" ry="10" fill="none" stroke-width="3"/><path d="M-40 -8 H10 M-30 8 H24" stroke-width="3"/></g>`,
+  net: () => `<g ${O}><path d="M30 30 L60 60" stroke="#b07a52" stroke-width="8"/><ellipse cx="0" cy="0" rx="40" ry="34" fill="#fff" fill-opacity=".6"/><path d="M-30 -20 L30 20 M-38 4 L20 28 M-20 -30 L38 4 M-30 20 L30 -20 M-20 30 L36 -12" stroke-width="2" opacity=".6"/></g>`,
+  pot: () => `<g ${O}><path d="M-48 -16 H48 L40 40 Q0 50 -40 40Z" fill="#9aa5b8"/><rect x="-54" y="-26" width="108" height="14" rx="6" fill="#b9c3d4"/><path d="M-54 -14 Q-70 -14 -66 2 M54 -14 Q70 -14 66 2" fill="none" stroke-width="6"/></g>`,
+  bag: (o) => `<g ${O}><path d="M-42 -16 H42 L48 46 H-48Z" fill="${o.color || '#ff9fc4'}"/><path d="M-20 -16 Q-20 -50 0 -50 Q20 -50 20 -16" fill="none" stroke-width="6"/></g>`,
+  map: () => `<g ${O}><path d="M-56 -36 L-20 -46 L20 -36 L56 -46 V36 L20 46 L-20 36 L-56 46Z" fill="#fff3c4"/><path d="M-20 -46 V36 M20 -36 V46" fill="none" stroke-width="3"/><path d="M-40 20 Q-20 -10 0 10 T36 -20" fill="none" stroke="#ff5a6e" stroke-width="4" stroke-dasharray="6 7"/><path d="M30 -26 l10 10 M40 -26 l-10 10" stroke="#ff5a6e" stroke-width="5"/></g>`,
+  web: () => `<g stroke="${INK}" stroke-width="3" fill="none">${[0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3; return `<path d="M0 0 L${(Math.cos(a) * 52).toFixed(1)} ${(Math.sin(a) * 52).toFixed(1)}"/>`; }).join('')}${[16, 32, 48].map((r) => `<path d="${[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = i * Math.PI / 3; return (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }).join(' ')}"/>`).join('')}</g>`,
+  mop: () => `<g ${O}><path d="M0 -60 V20" stroke="#b07a52" stroke-width="8"/><path d="M-30 20 H30 L36 56 M-30 20 L-36 56 M-18 20 L-20 58 M-6 20 V58 M6 20 V58 M18 20 L20 58" fill="none" stroke="#cfe8ff" stroke-width="8"/><rect x="-32" y="12" width="64" height="12" rx="4" fill="#5ab0ff"/></g>`,
+  rug: () => `<g ${O}><rect x="-60" y="-34" width="120" height="68" rx="10" fill="#c9a7f5"/><rect x="-46" y="-22" width="92" height="44" rx="6" fill="#ff9fc4"/>${star(0, 0, 14, '#ffd65a', 'stroke-width="3"')}<path d="M-60 -24 h-10 M-60 -8 h-10 M-60 8 h-10 M-60 24 h-10 M60 -24 h10 M60 -8 h10 M60 8 h10 M60 24 h10" stroke-width="3"/></g>`,
+  house: (o) => `<g ${O}><path d="M-50 -6 L0 -50 L50 -6Z" fill="#ff6fa5"/><rect x="-42" y="-8" width="84" height="56" fill="${o.color || '#fff3c4'}"/><rect x="-12" y="16" width="24" height="32" rx="4" fill="#b07a52"/><rect x="-34" y="4" width="16" height="16" fill="#cfe8ff" stroke-width="3"/><rect x="18" y="4" width="16" height="16" fill="#cfe8ff" stroke-width="3"/></g>`,
+  mouse: () => `<g ${O}><circle cx="-26" cy="-28" r="18" fill="#c9c3d1"/><circle cx="26" cy="-28" r="18" fill="#c9c3d1"/><circle cx="-26" cy="-28" r="9" fill="#ffc6dc" stroke="none"/><circle cx="26" cy="-28" r="9" fill="#ffc6dc" stroke="none"/><ellipse cy="4" rx="38" ry="34" fill="#dcd6e3"/>${eyes(13, -2, 5)}<circle cy="14" r="6" fill="#ff7aa8"/><path d="M-10 18 L-40 14 M10 18 L40 14" stroke-width="2"/></g>`,
+  bear: () => `<g ${O}><circle cx="-34" cy="-34" r="16" fill="#b07a52"/><circle cx="34" cy="-34" r="16" fill="#b07a52"/><circle r="44" fill="#c98d5e"/><ellipse cy="14" rx="20" ry="15" fill="#f0d0a8"/>${eyes(16, -8, 5)}<ellipse cy="6" rx="7" ry="5" fill="${INK}"/>${smile(16, 5)}</g>`,
+  chair: () => `<g ${O}><rect x="-30" y="-56" width="60" height="54" rx="10" fill="#ff9fc4"/><rect x="-38" y="-6" width="76" height="16" rx="6" fill="#ffb27a"/><path d="M-32 10 V52 M32 10 V52" stroke-width="7"/></g>`,
+  spoon: () => `<g ${O} transform="rotate(-30)"><ellipse cy="-30" rx="18" ry="26" fill="#d8dde8"/><rect x="-5" y="-6" width="10" height="66" rx="5" fill="#d8dde8"/></g>`,
+  snake: () => `<g ${O}><path d="M-56 30 Q-40 0 -14 26 Q12 50 24 14 Q32 -10 46 -18" fill="none" stroke="#6fd38a" stroke-width="18"/><circle cx="48" cy="-22" r="16" fill="#6fd38a"/><circle cx="52" cy="-26" r="3.5" fill="${INK}" stroke="none"/><path d="M62 -18 l10 -2 m-10 2 l9 5" stroke="#ff5a6e" stroke-width="3"/></g>`,
+  goat: () => `<g ${O}><path d="M-18 -40 Q-30 -64 -10 -60 M18 -40 Q30 -64 10 -60" fill="none" stroke-width="6"/><ellipse rx="34" ry="40" fill="#f1ede6"/><path d="M-34 -14 L-56 -4 L-32 -2Z M34 -14 L56 -4 L32 -2Z" fill="#e8dfd2"/>${eyes(12, -10, 5)}<ellipse cy="16" rx="14" ry="10" fill="#ffd1e3"/><path d="M-6 38 Q0 58 6 38" fill="#e8dfd2"/></g>`,
+  ring: () => `<g ${O}><circle cy="14" r="34" fill="none" stroke="#ffc83d" stroke-width="12"/><circle cy="14" r="34" fill="none"/><path d="M-16 -22 L0 -46 L16 -22 L0 -12Z" fill="#8cc8ff"/></g>`,
+  dish: () => `<g ${O}><ellipse cy="10" rx="60" ry="22" fill="#fff"/><ellipse cy="6" rx="40" ry="12" fill="#e8f4ff" stroke-width="3"/></g>`,
+  bell: () => `<g ${O}><path d="M-40 30 Q-40 -40 0 -44 Q40 -40 40 30Z" fill="#ffc83d"/><rect x="-48" y="26" width="96" height="12" rx="6" fill="#ffd65a"/><circle cy="46" r="9" fill="#ffd65a"/><circle cy="-50" r="7" fill="#ffd65a"/></g>`,
+  kite: () => `<g ${O}><path d="M0 -56 L36 -4 L0 40 L-36 -4Z" fill="#ff9fc4"/><path d="M0 -56 V40 M-36 -4 H36" fill="none" stroke-width="3"/><path d="M0 40 Q-14 54 0 64 Q14 74 2 86" fill="none" stroke-width="3"/></g>`,
+  queen: () => `<g ${O}><path d="M-36 -10 L-30 -46 L-14 -26 L0 -52 L14 -26 L30 -46 L36 -10Z" fill="#ffd65a"/><circle cy="20" r="32" fill="#ffdcc2"/>${eyes(11, 16, 4)}${smile(28, 6)}</g>`,
+  sock2: () => `<g ${O}><path d="M-14 -50 H18 V16 Q18 40 -8 44 H-40 Q-52 30 -36 20 L-14 12Z" fill="#8cc8ff"/></g>`,
+  tree2: () => `<g ${O}><rect x="-8" y="10" width="16" height="44" fill="#b07a52"/><circle cy="-16" r="40" fill="#6fd38a"/></g>`,
+  pin: () => `<g ${O}><circle cy="-20" r="20" fill="#ff5a6e"/><path d="M0 0 L0 50" stroke-width="5"/></g>`,
+  wig: () => `<g ${O}><path d="M-44 30 Q-56 -40 0 -46 Q56 -40 44 30 Q30 10 26 -14 Q0 -6 -26 -14 Q-30 10 -44 30Z" fill="#ffd36b"/></g>`,
+  hen2: () => `<g ${O}><ellipse rx="42" ry="34" fill="#fff"/><path d="M28 -30 q6 -16 14 -4 q8 -10 10 6" fill="#ff5a6e"/><circle cx="30" cy="-16" r="18" fill="#fff"/><circle cx="34" cy="-18" r="3.5" fill="${INK}" stroke="none"/><path d="M46 -12 L58 -8 L46 -4Z" fill="#ffa94d"/></g>`,
+  nut: () => `<g ${O}><path d="M-30 -6 Q0 -30 30 -6 L24 24 Q0 44 -24 24Z" fill="#c98d5e"/><path d="M-32 -6 Q0 -40 32 -6 Q0 -18 -32 -6Z" fill="#8a5a3b"/></g>`,
+  cap: (o) => `<g ${O}><path d="M-40 10 Q-40 -40 0 -40 Q40 -40 40 10Z" fill="${o.color || '#5ab0ff'}"/><path d="M30 10 H70 Q70 22 40 22 H-40 V10Z" fill="${o.color || '#5ab0ff'}"/><circle cy="-40" r="6" fill="#fff"/></g>`,
+};
+export const EXTRA_NAMES = Object.keys(EXTRA);
+export function extraProp(kind, opts = {}) { const f = EXTRA[kind]; return f ? f(opts) : undefined; }
+
+// Picture-word bank: word -> art kind (+opts). Every word here can be drawn.
+export const WORD_ART = {
+  cat: ['cat'], hat: ['hat'], bat: ['ball'], mat: ['rug'], rug: ['rug'], bug: ['bug'], mug: ['cup'], cup: ['cup'],
+  dog: ['dog'], log: ['log'], frog: ['frog'], fox: ['fox'], box: ['box'], sock: ['sock2'], rock: ['rock'],
+  sun: ['sun'], bun: ['cookie'], pig: ['pig'], wig: ['wig'], pin: ['pin'], hen: ['hen2'], pen: ['pen'], ten: ['number', { text: 10 }],
+  bed: ['bed'], red: ['shape', { kind: 'circle', color: 'red' }], bus: ['bus'], jam: ['jam'], fan: ['fan'], van: ['van'], pan: ['pot'], pot: ['pot'],
+  net: ['net'], jet: ['jet'], bag: ['bag'], map: ['map'], cap: ['cap'], web: ['web'], ant: ['ant'], mop: ['mop'], egg: ['egg'], nut: ['nut'],
+  car: ['car'], star: ['star'], boat: ['boat'], goat: ['goat'], house: ['house'], mouse: ['mouse'], bear: ['bear'], chair: ['chair'],
+  moon: ['moon'], spoon: ['spoon'], cake: ['cake'], snake: ['snake'], king: ['crown'], ring: ['ring'], fish: ['fish'], dish: ['dish'],
+  bee: ['bee'], tree: ['tree2'], bell: ['bell'], shell: ['shell'], kite: ['kite'], bike: ['bike'], duck: ['duck'], book: ['book'],
+  cow: ['cow'], sheep: ['sheep'], apple: ['apple'], ball: ['ball'], key: ['key'], drum: ['drum'], cookie: ['cookie'], carrot: ['carrot'],
+  bird: ['bird'], nest: ['nest'], leaf: ['leaf'], seed: ['seed'], cloud: ['cloud'], rain: ['raindrop'], snow: ['snowflake'], clock: ['clock'],
+  lamp: ['lamp'], door: ['door'], crown: ['crown'], heart: ['heart'], gem: ['gem'], train: ['train'], rocket: ['rocket'], balloon: ['balloon'],
+  flower: ['flower'], butterfly: ['butterfly'], cupcake: ['cupcake'], umbrella: ['umbrella'], mitten: ['mitten'], feather: ['feather'], magnet: ['magnet'],
+  basket: ['basket'], coin: ['coin'], pumpkin: ['pumpkin'], snowman: ['snowman'], toothbrush: ['toothbrush'], soap: ['soap'], bubble: ['bubble'],
+  hand: ['hand'], nose: ['nose'], ear: ['ear'], eye: ['eye'], planet: ['planet'], present: ['present'], teddy: ['toy'], wagon: ['wagon'], mouse2: ['mouse'],
+};

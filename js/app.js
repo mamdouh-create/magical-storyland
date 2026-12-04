@@ -9,8 +9,10 @@ import { allEpisodes, SERIES } from './content/index.js';
 import { progress } from './progress.js';
 import { openCastle, openAvatarMaker, addSouvenir } from './castle.js';
 import { openParent } from './parent.js';
+import { openPlayground, storyPlayButton, openStoryGame } from './play/playground.js';
+import { openJourney } from './play/journey.js';
 
-export const DEFAULT_SETTINGS = { level: 'auto', mode: 'interactive', subtitles: true, arabic: false, rate: 1, music: 0.55, voice: 1, sfx: 0.7, motion: 'full', dailyLimit: 0, series: SERIES.map((s) => s.id), theme: 'auto' };
+export const DEFAULT_SETTINGS = { level: 'auto', mode: 'interactive', subtitles: true, arabic: false, rate: 1, music: 0.55, voice: 1, sfx: 0.7, motion: 'full', dailyLimit: 0, series: SERIES.map((s) => s.id), theme: 'auto', journey: 'standard', playground: true, master: 1 };
 export const app = {
   get settings() { return { ...DEFAULT_SETTINGS, ...store.get('settings', {}) }; },
   saveSettings(s) { store.set('settings', { ...this.settings, ...s }); this.applySettings(); },
@@ -20,7 +22,7 @@ export const app = {
   episodes() { const s = this.settings; return allEpisodes().filter((e) => s.series.includes(e.series)); },
   applySettings() {
     const s = this.settings;
-    audio.applySettings({ music: s.music, voice: s.voice, sfx: s.sfx, rate: s.rate });
+    audio.applySettings({ music: s.music, voice: s.voice, sfx: s.sfx, rate: s.rate, master: s.master ?? 1 });
     document.body.classList.toggle('calm-motion', s.motion === 'gentle');
     if (s.theme !== 'auto') document.documentElement.dataset.theme = s.theme; else delete document.documentElement.dataset.theme;
   },
@@ -100,6 +102,8 @@ function splash() {
 
 // ---------- home ----------
 const TILES = [
+  { id: 'playground', label: 'Magical Playground', env: 'meadow', host: 'twinkle', props: [{ kind: 'balloon', x: 840, y: 330, anim: 'float', opts: { color: 'pink' } }, { kind: 'cupcake', x: 380, y: 600 }] },
+  { id: 'journey', label: 'Magical Adventure Path', env: 'garden', host: 'bunny', props: [{ kind: 'star', x: 840, y: 330, anim: 'pulse' }] },
   { id: 'fav', label: 'My Favorite Stories', env: 'garden', host: 'lulu', props: [{ kind: 'heart', x: 600, y: 330, anim: 'pulse' }] },
   { id: 'princess', label: 'Princess Stories', env: 'castle', host: 'bella' },
   { id: 'lulu', label: 'Kitty Stories', env: 'garden', host: 'lulu' },
@@ -125,7 +129,7 @@ export function home() {
     <div class="wrap">
       ${today ? `<button class="hero" aria-label="Today's adventure: ${esc(T(today.title))}"><div class="thumb">${renderThumb(today, app.avatar, true)}</div><span class="tag">Today's Adventure</span>
         <div class="cap"><h2>${esc(T(today.title))}</h2><span class="playdot">${icon('play')}</span></div></button>` : ''}
-      <div class="tiles">${TILES.filter((t) => ['fav', 'castle'].includes(t.id) || app.settings.series.includes(t.id)).map((t) => `<button class="tile" data-id="${t.id}"><div class="thumb">${tileThumb(t)}</div><span>${t.label}</span></button>`).join('')}</div>
+      <div class="tiles">${TILES.filter((t) => ['fav', 'castle'].includes(t.id) || (['playground', 'journey'].includes(t.id) && app.settings.playground !== false) || app.settings.series.includes(t.id)).map((t) => `<button class="tile" data-id="${t.id}"><div class="thumb">${tileThumb(t)}</div><span>${t.label}</span></button>`).join('')}</div>
     </div>`;
   root().innerHTML = ''; root().append(s);
   observeThumbs(s);
@@ -137,6 +141,8 @@ export function home() {
     const t = TILES.find((x) => x.id === b.dataset.id);
     say(t.label);
     if (t.id === 'castle') openCastle(() => home());
+    else if (t.id === 'playground') openPlayground();
+    else if (t.id === 'journey') openJourney();
     else shelf(t);
   }));
 }
@@ -170,19 +176,22 @@ function episodeSheet(ep, back = home) {
     <div class="acts"><button class="btn-big play">${icon('play')} ${resume ? 'Keep going' : 'Play'}</button>
     <button class="btn-round listen" aria-label="Listen with the screen resting">${icon('moon')}</button>
     <button class="btn-round fav ${fav ? 'on' : ''}" aria-label="Favorite">${icon('heart')}</button></div>
-    ${resume ? '<button class="pbtn sec restart" style="margin-top:12px;width:100%">Start from the beginning</button>' : ''}</div>`;
+    ${resume ? '<button class="pbtn sec restart" style="margin-top:12px;width:100%">Start from the beginning</button>' : ''}
+    ${app.settings.playground !== false ? storyPlayButton(ep) : ''}</div>`;
   document.body.append(bg);
   bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
   bg.querySelector('.play').onclick = () => { bg.remove(); playEpisode(ep, { back, start: resume || 0 }); };
   bg.querySelector('.restart')?.addEventListener('click', () => { bg.remove(); playEpisode(ep, { back, start: 0 }); });
   bg.querySelector('.listen').onclick = () => { bg.remove(); playEpisode(ep, { back, mode: 'audio', start: resume || 0 }); };
+  bg.querySelector('.story-play')?.addEventListener('click', () => { bg.remove(); audio.sfx('magic'); openStoryGame(ep, () => back === home ? home() : back()); });
   bg.querySelector('.fav').onclick = (e) => { const on = progress.toggleFavorite(ep.id); e.currentTarget.classList.toggle('on', on); audio.sfx(on ? 'sparkle' : 'pop'); if (on) say('Saved to your favorites!'); };
 }
 
 // ---------- playback ----------
-function limitReached() { const lim = app.settings.dailyLimit; return lim > 0 && progress.secondsToday() >= lim * 60 + app.bonusSeconds; }
+export function limitReached() { const lim = app.settings.dailyLimit; return lim > 0 && progress.secondsToday() >= lim * 60 + app.bonusSeconds; }
+export function restScreenFor(back) { restScreen(back || home); }
 
-export function playEpisode(ep, { back = home, mode, start = 0 } = {}) {
+export function playEpisode(ep, { back = home, mode, start = 0, onDone } = {}) {
   if (limitReached()) return restScreen(back);
   const s = app.settings;
   audio.stopMusic(0.3); audio.stopSpeech();
@@ -199,6 +208,7 @@ export function playEpisode(ep, { back = home, mode, start = 0 } = {}) {
     onComplete: ({ seconds }) => {
       progress.logWatch({ episode: ep.id, series: ep.series, seconds, completed: true, mode: m });
       progress.complete(ep.id); progress.setResume(ep.id, null);
+      try { onDone && onDone(ep); } catch (e) { console.error(e); }
       const fresh = addSouvenir(ep);
       endScreen(ep, fresh, back);
     },
@@ -216,7 +226,7 @@ function endScreen(ep, fresh, back) {
     <svg class="souv" viewBox="-80 -80 160 160">${drawProp(souv, {})}</svg>
     <p style="font-family:var(--font);font-size:22px;margin:4px 0">${fresh ? 'A new treasure for your castle!' : 'Another sparkle for your castle!'}</p>
     ${ep.activity ? `<div class="activity">${icon('star')}<span>${esc(T(ep.activity))}</span></div>` : ''}
-    <div class="row"><button class="btn-round again" aria-label="Watch again">${icon('replay')}</button><button class="btn-big go-home" style="max-width:260px">${icon('home')} Home</button></div></div>`;
+    <div class="row"><button class="btn-round again" aria-label="Watch again">${icon('replay')}</button>${app.settings.playground !== false && storyPlayButton(ep) ? `<button class="btn-round go-play" aria-label="Play in the story world" style="background:#d8f6e3;box-shadow:0 6px 0 #a9dfc0">${icon('game')}</button>` : ''}<button class="btn-big go-home" style="max-width:260px">${icon('home')} Home</button></div></div>`;
   root().innerHTML = ''; root().append(s);
   (async () => {
     await say(fresh ? 'You got a new treasure for your magical castle!' : 'Great watching, {name}!', CHARACTERS[ep.cast?.[0]] ? ep.cast[0] : 'lulu');
@@ -224,6 +234,7 @@ function endScreen(ep, fresh, back) {
   })();
   s.querySelector('.go-home').onclick = () => { audio.stopSpeech(); back === home ? home() : back(); };
   s.querySelector('.again').onclick = () => { audio.stopSpeech(); playEpisode(ep, { back }); };
+  s.querySelector('.go-play')?.addEventListener('click', () => { audio.stopSpeech(); audio.sfx('magic'); openStoryGame(ep, () => (back === home ? home() : back())); });
 }
 
 function restScreen(back) {

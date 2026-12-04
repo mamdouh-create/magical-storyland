@@ -21,6 +21,7 @@ export const SKILLS = [
   S('ela.listen.details', 'ela', 'K', 'CCSS SL.K.2, RL.K.1', 'Answers questions about story details'),
   S('ela.story.elements', 'ela', 'K', 'CCSS RL.K.3', 'Identifies characters, settings and events'),
   S('ela.vocab.k', 'ela', 'K', 'CCSS L.K.5a, L.K.5c', 'Sorts words and understands everyday vocabulary'),
+  S('ela.write.letters', 'ela', 'K', 'CCSS L.K.1a', 'Prints upper- and lowercase letters'),
   S('ela.directions', 'ela', 'K', 'CCSS SL.K.2 (with Head Start ELOF)', 'Follows spoken directions'),
   // ---- English Language Arts, Grade 1 ----
   S('ela.1.digraphs', 'ela', '1', 'CCSS RF.1.3a', 'Knows sh, ch, th sounds'),
@@ -30,11 +31,13 @@ export const SKILLS = [
   S('ela.1.punctuation', 'ela', '1', 'CCSS L.1.2b', 'Knows end punctuation (. ? !)'),
   S('ela.1.retell', 'ela', '1', 'CCSS RL.1.2', 'Retells a story in order'),
   S('ela.1.main-idea', 'ela', '1', 'CCSS RL.1.2, RI.1.2', 'Understands the main idea / lesson'),
+  S('ela.1.sentence', 'ela', '1', 'CCSS L.1.1j, RF.1.1a', 'Builds and reads simple sentences'),
   S('ela.1.opposites', 'ela', '1', 'CCSS L.1.5', 'Understands opposites and word relationships'),
   // ---- Mathematics, Kindergarten ----
   S('math.cc.count-10', 'math', 'K', 'CCSS K.CC.B.4, K.CC.B.5', 'Counts objects to 10'),
   S('math.cc.count-20', 'math', 'K', 'CCSS K.CC.B.5', 'Counts objects to 20'),
   S('math.cc.numerals', 'math', 'K', 'CCSS K.CC.A.3', 'Recognizes written numbers 0–20'),
+  S('math.cc.write', 'math', 'K', 'CCSS K.CC.A.3', 'Writes numbers 0–20'),
   S('math.cc.compare', 'math', 'K', 'CCSS K.CC.C.6', 'Compares groups: more, fewer, same'),
   S('math.cc.count-100', 'math', 'K', 'CCSS K.CC.A.1', 'Counts by ones and tens toward 100'),
   S('math.oa.add-5', 'math', 'K', 'CCSS K.OA.A.1, K.OA.A.5', 'Adds within 5'),

@@ -7,6 +7,8 @@ import { progress, STATUS } from './progress.js';
 import { allEpisodes, SERIES } from './content/index.js';
 import { CHARACTERS } from './art/characters.js';
 import { app, home, toast, playEpisode, checkPin } from './app.js';
+import { GAMES, PLACES, ALL as PLAY_ALL, byId as playById, linkFor } from './play/catalog.js';
+import { recommendedGames } from './play/journey.js';
 import { studio, STUDIO_TOPICS, THEMES, buildTemplate, generateWithClaude, validate, COST_NOTE } from './studio.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,7 +18,7 @@ const mins = (s) => Math.round(s / 60);
 export function openParent(tab = 'overview') {
   audio.stopMusic(0.3);
   const p = el('div', { class: 'parent', role: 'dialog', 'aria-label': 'Parent area' });
-  const tabs = [['overview', 'Overview'], ['skills', 'Learning'], ['stories', 'Stories'], ['settings', 'Settings'], ['studio', 'Story Studio'], ['data', 'Data & privacy'], ['about', 'About']];
+  const tabs = [['overview', 'Overview'], ['skills', 'Learning'], ['stories', 'Stories'], ['play', 'Playground'], ['settings', 'Settings'], ['studio', 'Story Studio'], ['data', 'Data & privacy'], ['about', 'About']];
   p.innerHTML = `<div class="ph"><div class="ph-row"><h1>Parent area · ${esc(app.name)}</h1><button class="pbtn sec close">Back to child view</button></div>
     <div class="tabs">${tabs.map(([id, l]) => `<button data-t="${id}">${l}</button>`).join('')}</div></div><div class="pbody"></div>`;
   document.body.append(p);
@@ -40,29 +42,35 @@ const VIEWS = {
       <div class="pcard"><h2>This week</h2>
         <div class="kpis"><div class="kpi"><b>${mins(w.seconds)} min</b><span>time watching / listening</span></div>
           <div class="kpi"><b>${w.completed}</b><span>stories finished</span></div>
-          <div class="kpi"><b>${w.responses}</b><span>answers in stories</span></div>
+          <div class="kpi"><b>${minsOf(progress.plays().filter((x) => x.t >= Date.now() - 7 * 864e5))} min</b><span>time in the playground</span></div>
+          <div class="kpi"><b>${w.responses}</b><span>answers in stories and guided games</span></div>
           <div class="kpi"><b>${w.independent}</b><span>answered without help, first try</span></div>
           <div class="kpi"><b>${w.days}</b><span>days with story time</span></div></div>
-        <p class="pmute">Watching time is not treated as learning. Skill estimates below use only answers given during stories, and need several independent answers on different days.</p></div>
+        <p class="pmute">Watching and playing time is never treated as learning. Skill estimates use only answers given in stories and guided games, and need several independent answers on different days. Free play, art, dress-up and dancing record no academic results.</p></div>
+      ${weekBreakdown()}
       <div class="pcard"><h2>Weekly learning summary</h2>${weeklyText(w, st, struggles, favChars)}</div>
+      ${skillsCard(st, struggles)}
+      ${favoritesCard(w)}
       <div class="pcard"><h2>Skills at a glance</h2>
         <div class="kpis">${['consistent', 'ready', 'developing', 'beginning', 'not-explored'].map((s) => `<div class="kpi"><b>${count(s)}</b><span class="chip st-${s}">${STATUS[s].label}</span></div>`).join('')}</div></div>
-      <div class="pcard"><h2>Recommended next</h2><table class="table">${rec.map((r) => `<tr><td><b>${esc(T(r.ep.title))}</b><br><span class="pmute">${esc(SERIES.find((s) => s.id === r.ep.series)?.short || '')} · ${r.ep.level === '1' ? 'Grade 1' : 'KG'}</span></td><td>${esc(r.reason)}</td></tr>`).join('')}</table></div>`;
+      <div class="pcard"><h2>Recommended next: games</h2><table class="table">${recommendedGames(3).map((r) => `<tr><td><b>${esc(r.g.title)}</b><br><span class="pmute">${r.g.grade === '1' ? 'Grade 1' : r.g.grade === 'K-1' ? 'KG–Grade 1' : 'KG'}</span></td><td>${esc(r.reason)}</td></tr>`).join('')}</table></div>
+      <div class="pcard"><h2>Recommended next: stories</h2><table class="table">${rec.map((r) => `<tr><td><b>${esc(T(r.ep.title))}</b><br><span class="pmute">${esc(SERIES.find((s) => s.id === r.ep.series)?.short || '')} · ${r.ep.level === '1' ? 'Grade 1' : 'KG'}</span></td><td>${esc(r.reason)}</td></tr>`).join('')}</table></div>`;
   },
 
   skills(b) {
     const st = progress.allStatus();
     const cover = (lvl) => { const ks = SKILLS.filter((s) => s.level === lvl && s.type === 'standard'); const ex = ks.filter((s) => st[s.id].status !== 'not-explored').length; const cs = ks.filter((s) => ['consistent', 'ready'].includes(st[s.id].status)).length; return { n: ks.length, ex, cs }; };
     const k = cover('K'), g = cover('1');
-    const lib = allEpisodes(); const inLib = new Set(lib.flatMap((e) => e.skills || []));
+    const lib = allEpisodes(); const inLib = new Set([...lib.flatMap((e) => e.skills || []), ...PLAY_ALL.filter((g) => g.kind === 'guided' || g.id === 'bakery').flatMap((g) => g.skills || [])]);
+    const src = {}; progress.obs().forEach((o) => { const k = (src[o.skill] ||= {}); k[o.source === 'game' ? 'game' : 'story'] = (k[o.source === 'game' ? 'game' : 'story'] || 0) + 1; });
     b.innerHTML = `<div class="pcard"><h2>Curriculum coverage</h2>
       <p><b>Kindergarten (KG3)</b>: ${k.ex} of ${k.n} standards explored, ${k.cs} demonstrated consistently.</p><div class="bar"><i style="width:${(100 * k.ex) / k.n}%"></i></div>
       <p><b>Grade 1</b>: ${g.ex} of ${g.n} standards explored, ${g.cs} demonstrated consistently.</p><div class="bar"><i style="width:${(100 * g.ex) / g.n}%"></i></div>
-      <p class="pmute">Standards: Common Core (English, Math) and NGSS (Science). "Enrichment" items support early learning but are not K–1 requirements. ${SKILLS.filter((s) => !inLib.has(s.id)).length} listed skills have no story in the library yet.</p></div>
+      <p class="pmute">Standards: Common Core (English, Math) and NGSS (Science). "Enrichment" items support early learning but are not K–1 requirements. ${SKILLS.filter((s) => !inLib.has(s.id)).length} listed skills have no story or game yet.</p></div>
       ${Object.entries(DOMAINS).map(([d, info]) => `<div class="pcard"><h2 style="color:${info.color}">${info.label}</h2>
         ${SKILLS.filter((s) => s.domain === d).map((s) => { const x = st[s.id];
-          return `<div class="skill"><div><b>${esc(s.label)}</b> <span class="pill">${s.level === '1' ? 'Grade 1' : 'KG'}</span>${s.type === 'enrichment' ? '<span class="pill">enrichment</span>' : ''}${inLib.has(s.id) ? '' : '<span class="pill">no story yet</span>'}</div><span class="chip st-${x.status}">${STATUS[x.status].label}</span>
-          <small>${esc(s.code)}${x.n ? ` · ${x.ind} without help · ${x.guided || 0} with help · ${x.days} day(s)` : ''}</small></div>`; }).join('')}</div>`).join('')}`;
+          return `<div class="skill"><div><b>${esc(s.label)}</b> <span class="pill">${s.level === '1' ? 'Grade 1' : 'KG'}</span>${s.type === 'enrichment' ? '<span class="pill">enrichment</span>' : ''}${inLib.has(s.id) ? '' : '<span class="pill">no story or game yet</span>'}</div><span class="chip st-${x.status}">${STATUS[x.status].label}</span>
+          <small>${esc(s.code)}${x.n ? ` · ${x.ind} without help · ${x.guided || 0} with help · ${x.days} day(s)${src[s.id] ? ` · ${src[s.id].story || 0} in stories, ${src[s.id].game || 0} in games` : ''}` : ''}</small></div>`; }).join('')}</div>`).join('')}`;
   },
 
   stories(b) {
@@ -71,6 +79,20 @@ const VIEWS = {
     b.innerHTML = `<div class="pcard"><h2>Library</h2><p class="pmute">${eps.filter((e) => e.kind !== 'song').length} stories and ${eps.filter((e) => e.kind === 'song').length} songs. Tap a title to preview it (preview answers are not recorded).</p>
       ${SERIES.map((s) => { const list = eps.filter((e) => e.series === s.id); return `<h3>${esc(T(s.title))} <span class="pmute">(${list.length})</span></h3><table class="table">${list.map((e) => `<tr><td><a href="#" data-p="${e.id}">${esc(T(e.title))}</a>${favs.includes(e.id) ? ' ♥' : ''}<br><span class="pmute">${esc(e.objective || '')}</span></td><td>${e.level === '1' ? 'Gr 1' : 'KG'}</td><td>${comp[e.id] ? `✓ ×${comp[e.id]}` : ''}</td></tr>`).join('')}</table>`; }).join('')}</div>`;
     b.querySelectorAll('[data-p]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); preview(eps.find((x) => x.id === a.dataset.p)); }));
+  },
+
+  play(b) {
+    const plays = progress.plays(), obs = progress.obs();
+    const row = (m) => {
+      const ps = plays.filter((p) => p.game === m.id); const os = obs.filter((o) => o.game === m.id);
+      const last = ps.length ? new Date(ps[ps.length - 1].t).toLocaleDateString() : '—';
+      const lv = store.get('glv:' + m.id, null);
+      return `<tr><td><b>${esc(m.title)}</b><br><span class="pmute">${esc(m.objective || '')}</span>${(m.story || []).length ? `<br><span class="pmute">Story: ${esc((m.story || []).map((id) => T(allEpisodes().find((e) => e.id === id)?.title || id)).join(', '))}</span>` : ''}</td>
+        <td>${ps.length} · ${minsOf(ps)} min${m.kind === 'guided' ? `<br><span class="pmute">${os.filter((o) => o.result === 'independent').length} without help, ${os.filter((o) => o.result !== 'independent').length} with help${lv != null ? `; level ${lv + 1}` : ''}</span>` : ''}<br><span class="pmute">last: ${last}</span></td></tr>`;
+    };
+    const kinds = [['guided', 'Guided learning games'], ['free', 'Imaginative free play'], ['creative', 'Creative'], ['movement', 'Music and movement']];
+    b.innerHTML = `<div class="pcard"><h2>Magical Playground</h2><p class="pmute">${PLACES.length} places and ${GAMES.length} mini-games. Sessions · minutes. Guided games adjust their suggested level slowly: up after two mostly-independent sessions, down after two sessions that needed a lot of help. Your child can always pick any level.</p></div>
+      ${kinds.map(([k, l]) => { const list = PLAY_ALL.filter((m) => m.kind === k); return list.length ? `<div class="pcard"><h2>${l}</h2><table class="table">${list.map(row).join('')}</table></div>` : ''; }).join('')}`;
   },
 
   settings(b, show) {
@@ -89,10 +111,14 @@ const VIEWS = {
       <div class="field"><label>Voice speed</label>${sel('rate', [[0.8, 'Slower'], [1, 'Normal']], s.rate)}</div>
       <button class="pbtn sec" id="testv">Test voices</button> <span class="pmute" id="vinfo"></span></div>
     <div class="pcard"><h2>Screen time & motion</h2>
-      <div class="field"><label>Daily viewing limit</label>${sel('dailyLimit', [[0, 'No limit'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '60 minutes']], s.dailyLimit)}</div>
+      <div class="field"><label>Daily limit (stories and playground together)</label>${sel('dailyLimit', [[0, 'No limit'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '60 minutes']], s.dailyLimit)}</div>
       <div class="field"><label>Animation intensity</label>${sel('motion', [['full', 'Full'], ['gentle', 'Gentle (less background motion)']], s.motion)}</div>
       <div class="field"><label>Parent area theme</label>${sel('theme', [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], s.theme)}</div>
       <p class="pmute">There is no autoplay, no streaks and no notifications. Every story ends with a natural stopping point.</p></div>
+    <div class="pcard"><h2>Magical Playground</h2>
+      <div class="toggle"><span>Show the Magical Playground and the Adventure Path</span><input type="checkbox" id="playground" ${s.playground !== false ? 'checked' : ''}></div>
+      <div class="field"><label>Daily Magical Adventure length</label>${sel('journey', [['short', 'Short, about 10 minutes: a story and a game'], ['standard', 'Standard, about 15 minutes: story, retell, game, make something'], ['long', 'Long, about 20 minutes: adds singing and dancing']], s.journey || 'standard')}</div>
+      <p class="pmute">The adventure is only a suggestion: your child can skip steps, choose another activity, or stop at any time. Playground time counts toward the daily limit above.</p></div>
     <div class="pcard"><h2>Series shown to your child</h2>${SERIES.map((x) => `<div class="toggle"><span>${esc(T(x.title))}</span><input type="checkbox" class="ser" value="${x.id}" ${s.series.includes(x.id) ? 'checked' : ''}></div>`).join('')}</div>
     <div class="pcard"><h2>Profile & PIN</h2>
       <div class="field"><label>Child's name</label><input type="text" id="cname" value="${esc(app.name)}" maxlength="20"></div>
@@ -104,7 +130,7 @@ const VIEWS = {
     b.querySelector('#save').onclick = async () => {
       const g = (id) => b.querySelector('#' + id);
       const series = [...b.querySelectorAll('.ser:checked')].map((x) => x.value);
-      app.saveSettings({ level: g('level').value, mode: g('mode').value, subtitles: g('subtitles').checked, arabic: g('arabic').checked, music: +g('music').value, voice: +g('voice').value, sfx: +g('sfx').value, rate: +g('rate').value, dailyLimit: +g('dailyLimit').value, motion: g('motion').value, theme: g('theme').value, series: series.length ? series : SERIES.map((x) => x.id) });
+      app.saveSettings({ level: g('level').value, mode: g('mode').value, subtitles: g('subtitles').checked, arabic: g('arabic').checked, music: +g('music').value, voice: +g('voice').value, sfx: +g('sfx').value, rate: +g('rate').value, dailyLimit: +g('dailyLimit').value, motion: g('motion').value, theme: g('theme').value, playground: g('playground').checked, journey: g('journey').value, series: series.length ? series : SERIES.map((x) => x.id) });
       const prof = store.get('profile'); prof.name = g('cname').value.trim() || prof.name;
       const np = g('npin').value; if (np) { if (!/^\d{4}$/.test(np)) return toast('PIN must be 4 digits'); prof.pinHash = await sha256(prof.salt + np); }
       store.set('profile', prof); toast('Saved'); show('settings');
@@ -167,7 +193,7 @@ const VIEWS = {
       try { const j = JSON.parse(await e.target.files[0].text()); if (j.app !== 'magical-storyland') throw 0; if (!confirm('Replace data on this device with the backup?')) return; Object.entries(j.data).forEach(([k, v]) => store.set(k, v)); toast('Imported'); location.reload(); }
       catch { toast('That file is not a Storyland backup'); }
     };
-    b.querySelector('#delprog').onclick = async () => { if (!confirm('Delete all learning observations, viewing history and completions? This cannot be undone.')) return; ['obs', 'watch', 'completions', 'resume'].forEach((k) => store.del(k)); toast('Learning records deleted'); show('data'); };
+    b.querySelector('#delprog').onclick = async () => { if (!confirm('Delete all learning observations, viewing and play history and completions? (Drawings, outfits and the dollhouse are kept.) This cannot be undone.')) return; ['obs', 'watch', 'completions', 'resume', 'plays', 'journey'].forEach((k) => store.del(k)); store.keys().filter((k) => k.startsWith('glv:')).forEach((k) => store.del(k)); toast('Learning records deleted'); show('data'); };
     b.querySelector('#delall').onclick = async () => { const pin = prompt('Type the parent PIN to delete everything (cannot be undone):'); if (!pin || !(await checkPin(pin))) return toast('Not deleted'); store.clearAll(); location.reload(); };
   },
 
@@ -176,14 +202,52 @@ const VIEWS = {
       <li><b>Animation:</b> every scene is drawn live with vector art: characters have rigs (blinking, talking, walking, dancing, expressions), the worlds move (clouds, water, fish, stars, weather), and the camera pans and zooms. Stories are data files, so new episodes need no app changes.</li>
       <li><b>Voices:</b> characters speak through your device's built-in speech engine with different voices, pitches and speeds per character. Quality depends on the phone: newer iPhones and Android phones with "enhanced" or "natural" English voices sound best (Settings → Accessibility → Spoken Content on iPhone).</li>
       <li><b>Songs:</b> music is original and generated live (music box, harp, bells, xylophone, flute). Lyrics are chanted in rhythm by the characters' speech voices, not sung by a human singer.</li>
-      <li><b>Learning records:</b> only answers given inside stories count. "Demonstrated consistently" needs at least 3 first-try answers over 2+ days with a recent success rate of 75% or more. No scores are shown to your child.</li></ul></div>
+      <li><b>Magical Playground:</b> eight places (bakery, dress-up, pets, dollhouse, art studio, dance party, treasure hunt, supermarket) and mini-games built from the same characters and worlds as the stories. Every story has a linked game. Guided games record answers; free play, art, dress-up and dancing record nothing academic.</li>
+      <li><b>Learning records:</b> only answers given inside stories and guided games count. "Demonstrated consistently" needs at least 3 first-try answers over 2+ days with a recent success rate of 75% or more. No scores are shown to your child.</li></ul></div>
     <div class="pcard"><h2>Current limitations</h2><ul>
       <li>The library is smaller than the 60-episode target; see the Stories tab for the exact count.</li>
       <li>No cloud sync between parents' devices yet (use Export / Import). Real sync needs a small hosted database and accounts.</li>
-      <li>Speech voices are synthetic and vary by device; there is no pre-recorded human narration.</li>
+      <li>Speech voices are synthetic and vary by device; there is no pre-recorded human narration. Animal and instrument sounds are synthesized, not recordings.</li>
+      <li>Arabic help speaks aloud only when the device has an Arabic voice installed; otherwise it is shown as text.</li>
       <li>Curriculum mapping was written for this app and has not been reviewed by an independent educator.</li></ul></div>`;
   },
 };
+
+const minsOf = (list) => Math.round(list.reduce((a, x) => a + (x.seconds || 0), 0) / 60);
+function weekBreakdown() {
+  const since = Date.now() - 7 * 864e5;
+  const watch = progress.watch().filter((x) => x.t >= since), plays = progress.plays().filter((x) => x.t >= since);
+  const song = (x) => String(x.episode).startsWith('song-');
+  const kind = (k) => plays.filter((p) => p.kind === k);
+  const drawings = store.get('drawings', []).filter((d) => d.t >= since).length;
+  const rows = [
+    ['Stories watched', minsOf(watch.filter((x) => x.mode !== 'audio' && !song(x))), `${watch.filter((x) => x.completed && x.mode !== 'audio' && !song(x)).length} finished`],
+    ['Listening (listen mode and songs)', minsOf(watch.filter((x) => x.mode === 'audio' || song(x))), `${watch.filter((x) => x.mode === 'audio' || song(x)).length} sessions`],
+    ['Guided learning games', minsOf(kind('guided')), `${kind('guided').filter((p) => p.completed).length} games finished`],
+    ['Imaginative free play', minsOf(kind('free')), `${kind('free').length} visits (bakery, dress-up, pets, dollhouse)`],
+    ['Creative activities', minsOf(kind('creative')), `${drawings} drawing${drawings === 1 ? '' : 's'} saved`],
+    ['Music and movement', minsOf(kind('movement')), `${kind('movement').length} dance-party visits`],
+  ];
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return `<div class="pcard"><h2>How this week was spent</h2><table class="table">${rows.map(([l, m, d]) => `<tr><td style="width:44%"><b>${l}</b><br><span class="pmute">${d}</span></td><td>${m} min<div class="bar" style="margin-top:4px"><i style="width:${(100 * m) / max}%"></i></div></td></tr>`).join('')}</table></div>`;
+}
+function skillsCard(st, struggles) {
+  const shown = SKILLS.filter((x) => ['consistent', 'ready'].includes(st[x.id].status));
+  const practice = [...new Set([...struggles, ...SKILLS.filter((x) => st[x.id].status === 'beginning' && st[x.id].n >= 3).map((x) => x.id)])];
+  return `<div class="pcard"><h2>Skills demonstrated</h2>${shown.length ? `<p>${shown.map((x) => `<span class="chip st-${st[x.id].status}" style="margin:2px">${esc(x.label)}</span>`).join(' ')}</p>` : '<p class="pmute">None yet. A skill shows here after several answers without help on different days.</p>'}
+    <h3>Worth more practice</h3>${practice.length ? `<ul>${practice.map((id) => { const g = GAMES.find((m) => (m.skills || []).includes(id)); return `<li>${esc(SKILL_MAP[id]?.label || id)}${g ? ` <span class="pmute">(try: ${esc(g.title)})</span>` : ''}</li>`; }).join('')}</ul>` : '<p class="pmute">Nothing stands out right now.</p>'}
+    <p class="pmute">This is not a test or a diagnosis, and it does not compare your child with anyone else.</p></div>`;
+}
+function favoritesCard(w) {
+  const since = Date.now() - 7 * 864e5;
+  const chars = { ...w.chars }; const acts = {};
+  progress.plays().filter((p) => p.t >= since).forEach((p) => { const m = playById(p.game); if (!m) return; chars[m.host] = (chars[m.host] || 0) + 1; acts[m.id] = (acts[m.id] || 0) + 1; });
+  const favs = progress.favorites().map((id) => allEpisodes().find((e) => e.id === id)?.title).filter(Boolean).map(T);
+  const topC = Object.entries(chars).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => CHARACTERS[c]?.full).filter(Boolean);
+  const topA = Object.entries(acts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => playById(id).title);
+  if (!topC.length && !topA.length && !favs.length) return '';
+  return `<div class="pcard"><h2>Favorites</h2>${topC.length ? `<p><b>Characters:</b> ${topC.map(esc).join(', ')}</p>` : ''}${topA.length ? `<p><b>Playground activities:</b> ${topA.map(esc).join(', ')}</p>` : ''}${favs.length ? `<p><b>Hearted stories:</b> ${favs.map(esc).join(', ')}</p>` : ''}</div>`;
+}
 
 function weeklyText(w, st, struggles, favChars) {
   if (!w.seconds && !w.responses) return '<p class="pmute">No story time yet this week.</p>';

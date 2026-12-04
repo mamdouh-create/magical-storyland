@@ -20,7 +20,23 @@ export const progress = {
   },
   watch() { return store.get('watch', []); },
   logWatch(entry) { const w = this.watch(); w.push({ ...entry, t: Date.now(), d: today() }); store.set('watch', w.slice(-3000)); },
-  secondsToday() { const d = today(); return this.watch().filter((w) => w.d === d).reduce((a, w) => a + (w.seconds || 0), 0); },
+  secondsToday() { const d = today(); return [...this.watch(), ...this.plays()].filter((w) => w.d === d).reduce((a, w) => a + (w.seconds || 0), 0); },
+  // Playground sessions: { game, kind: guided|free|creative|movement, level, seconds, completed, rounds, independent, retry, guided }
+  plays() { return store.get('plays', []); },
+  logPlay(entry) { const p = this.plays(); p.push({ ...entry, t: Date.now(), d: today() }); store.set('plays', p.slice(-3000)); },
+  // Gradual difficulty: move up after two finished sessions at a level that were mostly independent,
+  // move down after two sessions that needed a lot of help. Never from time spent alone.
+  recommendedLevel(gameId, nLevels, startAt = 0) {
+    const key = 'glv:' + gameId;
+    let lv = store.get(key, startAt);
+    const ps = this.plays().filter((p) => p.game === gameId && p.level === lv && p.rounds > 0);
+    const last2 = ps.slice(-2);
+    if (last2.length === 2 && last2.every((p) => p.completed && p.independent / Math.max(1, p.rounds) >= 0.8)) lv = Math.min(nLevels - 1, lv + 1);
+    else if (last2.length === 2 && last2.every((p) => p.guided / Math.max(1, p.rounds) >= 0.5)) lv = Math.max(0, lv - 1);
+    if (lv !== store.get(key, startAt)) store.set(key, lv);
+    return lv;
+  },
+  levelsDone(gameId) { return new Set(this.plays().filter((p) => p.game === gameId && p.completed).map((p) => p.level)); },
   completions() { return store.get('completions', {}); },
   complete(epId) { const c = this.completions(); c[epId] = (c[epId] || 0) + 1; store.set('completions', c); },
   resumePoints() { return store.get('resume', {}); },
