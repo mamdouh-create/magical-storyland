@@ -54,8 +54,8 @@ All of this was run with Playwright in headless Chromium on a cloud machine. Pho
 | Landscape phone | Screenshots of 8 games and places at 844×390 | Fixed (below), then all play areas visible |
 
 **Played to the end card, by game:**
-- Every level: picture-word, daily-routine, magic-clock, bridge-ten, shape-match, rainbow-pattern, coin shop, supermarket, all science games, hidden objects, rhythm.
-- Some levels: letter catcher (level 1), letter tracing (level 1), color-sort (levels 1–5; level 6 ran past the time limit), phonics bubbles, word train, rhyme frogs, spelling, sentence, story order (including a recap of a real episode), memory cards, butterfly count, unicorn adding, cupcake subtraction, comparing numbers, tens and ones.
+- Every level: color-sort, picture-word, daily-routine, magic-clock, bridge-ten, shape-match, rainbow-pattern, coin shop, supermarket, all science games, hidden objects, rhythm.
+- Some levels: letter catcher (level 1), letter tracing (level 1), phonics bubbles, word train, rhyme frogs, spelling, sentence, story order (including a recap of a real episode), memory cards, butterfly count, unicorn adding, cupcake subtraction, comparing numbers, tens and ones.
 - Free-play places (bakery, dress-up, pets, dollhouse, art studio, dance party) were played through every activity. Art studio drawings were saved, and pets, dollhouse and outfits were saved and reloaded.
 
 **Bugs found and fixed during playground testing:**
