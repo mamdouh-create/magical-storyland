@@ -11,6 +11,7 @@
 //   - a shelf of approved videos only; the player waits for a tap (no autoplay), never plays the next video,
 //     closes itself just before YouTube's end screen (so no suggested videos), and taps cannot reach YouTube
 //     links that would leave the app. The daily time limit applies. Uses youtube-nocookie.com.
+import { PICKS_VERSION, PICK_CHANNELS, PICK_VIDEOS } from './video-picks.js';
 import { el, store, today } from './util.js';
 import { audio } from './audio.js';
 import { icon } from './engine/player.js';
@@ -23,8 +24,17 @@ const PER_CHANNEL = 12;
 
 // ---------- storage ----------
 const DEF = { channels: [], videos: {}, opts: { maxMin: 15, kidsOnly: true } };
+// add the family's starter picks once; anything a grown-up removes later stays removed
+function seedPicks(d) {
+  if ((d.seeded || 0) >= PICKS_VERSION) return false;
+  d.channels = d.channels || []; d.videos = d.videos || {};
+  for (const c of PICK_CHANNELS) if (!d.channels.find((x) => x.id === c.id)) d.channels.push({ ...c, thumb: '', added: Date.now() });
+  const now = Date.now();
+  for (const v of PICK_VIDEOS) if (!d.videos[v.id]) d.videos[v.id] = { id: v.id, ch: v.ch, chTitle: v.chTitle, title: v.title, thumb: thumbOf(v.id), dur: v.dur, kids: true, pub: new Date(now - v.order * 60000).toISOString(), status: 'approved', why: [], found: now, starter: true };
+  d.seeded = PICKS_VERSION; return true;
+}
 export const yt = {
-  get() { const d = store.get('yt', null) || {}; return { ...DEF, ...d, opts: { ...DEF.opts, ...(d.opts || {}) } }; },
+  get() { const d = store.get('yt', null) || {}; if (seedPicks(d)) store.set('yt', d); return { ...DEF, ...d, opts: { ...DEF.opts, ...(d.opts || {}) } }; },
   set(d) { store.set('yt', d); },
   key() { return store.get('ytKey', ''); },
   approved() { const d = this.get(); return Object.values(d.videos).filter((v) => v.status === 'approved').sort((a, b) => (b.pub || '').localeCompare(a.pub || '')); },

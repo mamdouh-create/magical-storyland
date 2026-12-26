@@ -1,8 +1,9 @@
 // Offline support: cache the app shell on install, serve cache-first, refresh in background.
-const CACHE = 'storyland-v5';
+const CACHE = 'storyland-v6';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
-  'js/app.js', 'js/util.js', 'js/audio.js', 'js/progress.js', 'js/castle.js', 'js/parent.js', 'js/studio.js', 'js/videos.js', 'js/art/characters.js',
+  'js/app.js', 'js/util.js', 'js/audio.js', 'js/progress.js', 'js/castle.js', 'js/parent.js', 'js/studio.js', 'js/videos.js',
+  'js/video-picks.js', 'js/art/characters.js',
   'js/art/props.js', 'js/art/backgrounds.js', 'js/engine/player.js', 'js/data/curriculum.js', 'js/content/index.js', 'js/content/songs.js',
   'js/content/ep-princess.js', 'js/content/ep-lulu.js', 'js/content/ep-rainbow.js', 'js/content/ep-science.js', 'js/content/ep-sing.js',
   'js/content/ep-bedtime.js', 'js/content/ep-world.js', 'js/play/art/animals.js', 'js/play/art/extra.js', 'js/play/art/food.js',
