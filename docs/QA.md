@@ -77,7 +77,26 @@ All of this was run with Playwright in headless Chromium on a cloud machine. Pho
 - **Daily limit:** the daily time limit and the break offers during long free play were checked in code and in short runs, not over a full day.
 - **Educational review:** no teacher has reviewed the games or the skill mapping.
 
-## Not tested (stories)
+## My Videos (26 December 2026)
+
+Tested in headless Chromium at 390×844, the same way as the playground. **No real phone, and no real YouTube API key**, so Google's API replies were simulated.
+
+| Check | How | Result |
+|---|---|---|
+| Link parsing | 12 link shapes: @handle, /channel/, /user/, /c/, youtu.be, watch?v=, shorts, playlist, bare @handle, a non-YouTube link, plain text | All recognized correctly; the last two are rejected |
+| Picking | Simulated channel with 8 videos: good 10-min video, good 4-min video, a Short, a 2-hour video, a scary title, a non-embeddable video, a live stream, a not-made-for-kids video | Only the 2 good ones suggested; each other one shows its reason |
+| Approval | "Approve all suggested", then the home screen | "My Videos" tile appears only after approval; shelf shows only approved videos |
+| Real YouTube player | Real embed of a public video (Big Buck Bunny) | Loads from youtube-nocookie.com. Waits for a tap, with no autoplay. A tap in the middle starts it (played to 0:05 in one run; in later runs the stream only buffered, because video streaming from this cloud machine is slow). A tap on the title area doesn't open YouTube. |
+| End, watch log, daily limit | Stand-in player running a 30-second video | End card shows at second 29, with YouTube paused, so no suggestions. One viewing is logged. With a 1-minute limit the video stops mid-way and the rest screen shows. |
+| Grown-ups overview | Two logged viewings | "YouTube videos (approved by you): 2 watched, 1 to the end, 10 min" |
+
+**Bugs found and fixed:**
+- **Start refused:** starting a video from the app's own button was refused, because browsers need the tap inside the YouTube player. A tap on the middle of the picture now goes to YouTube's own play button, and the edges stay blocked.
+- **Daily limit missed long videos:** it didn't stop a video mid-way, because time was only saved at the end. It is now saved while the video plays.
+- **Unprotected while buffering:** the tap-shield wasn't on while a video was buffering. It now is.
+
+**Not tested:** a real API key against real channels; real iPhone and Android behaviour, where iOS Safari is the strictest about tap-to-play; a full real video played to its natural end.
+
 
 - **Real devices:** iPhone Safari, Android Chrome and tablets, including touch feel, "Add to Home Screen" install and the home-screen icon.
 - **Real voices:** all automated runs were muted. Speech was heard only briefly in the desktop browser. Voice quality and which voice each phone picks will vary.

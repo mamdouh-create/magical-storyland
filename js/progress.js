@@ -20,7 +20,7 @@ export const progress = {
   },
   watch() { return store.get('watch', []); },
   logWatch(entry) { const w = this.watch(); w.push({ ...entry, t: Date.now(), d: today() }); store.set('watch', w.slice(-3000)); },
-  secondsToday() { const d = today(); return [...this.watch(), ...this.plays()].filter((w) => w.d === d).reduce((a, w) => a + (w.seconds || 0), 0); },
+  secondsToday() { const d = today(); return [...this.watch(), ...this.plays(), ...store.get('vwatch', [])].filter((w) => w.d === d).reduce((a, w) => a + (w.seconds || 0), 0); },
   // Playground sessions: { game, kind: guided|free|creative|movement, level, seconds, completed, rounds, independent, retry, guided }
   plays() { return store.get('plays', []); },
   logPlay(entry) { const p = this.plays(); p.push({ ...entry, t: Date.now(), d: today() }); store.set('plays', p.slice(-3000)); },

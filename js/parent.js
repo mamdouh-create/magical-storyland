@@ -9,6 +9,7 @@ import { CHARACTERS } from './art/characters.js';
 import { app, home, toast, playEpisode, checkPin } from './app.js';
 import { GAMES, PLACES, ALL as PLAY_ALL, byId as playById, linkFor } from './play/catalog.js';
 import { recommendedGames } from './play/journey.js';
+import { videosTab, videoWeek } from './videos.js';
 import { studio, STUDIO_TOPICS, THEMES, buildTemplate, generateWithClaude, validate, COST_NOTE } from './studio.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -18,7 +19,7 @@ const mins = (s) => Math.round(s / 60);
 export function openParent(tab = 'overview') {
   audio.stopMusic(0.3);
   const p = el('div', { class: 'parent', role: 'dialog', 'aria-label': 'Parent area' });
-  const tabs = [['overview', 'Overview'], ['skills', 'Learning'], ['stories', 'Stories'], ['play', 'Playground'], ['settings', 'Settings'], ['studio', 'Story Studio'], ['data', 'Data & privacy'], ['about', 'About']];
+  const tabs = [['overview', 'Overview'], ['skills', 'Learning'], ['stories', 'Stories'], ['play', 'Playground'], ['videos', 'Videos'], ['settings', 'Settings'], ['studio', 'Story Studio'], ['data', 'Data & privacy'], ['about', 'About']];
   p.innerHTML = `<div class="ph"><div class="ph-row"><h1>Parent area · ${esc(app.name)}</h1><button class="pbtn sec close">Back to child view</button></div>
     <div class="tabs">${tabs.map(([id, l]) => `<button data-t="${id}">${l}</button>`).join('')}</div></div><div class="pbody"></div>`;
   document.body.append(p);
@@ -179,13 +180,15 @@ const VIEWS = {
     }));
   },
 
+  videos(b, show) { videosTab(b, show); },
+
   data(b, show) {
-    b.innerHTML = `<div class="pcard"><h2>Where data lives</h2><p>All progress, drawings and settings are stored only in this browser on this device. There are no accounts, ads, analytics or trackers. The two fonts load from Google Fonts (no personal data is sent; the app works with built-in fonts if they are blocked). The microphone and camera are never used. The only outside service is Claude, and only if you add your own key in the Story Studio.</p>
+    b.innerHTML = `<div class="pcard"><h2>Where data lives</h2><p>All progress, drawings and settings are stored only in this browser on this device. There are no accounts, ads, analytics or trackers. The two fonts load from Google Fonts (no personal data is sent; the app works with built-in fonts if they are blocked). The microphone and camera are never used. Outside services are used only if you turn them on: Claude, if you add your own key in the Story Studio; and YouTube (Google), if you add videos in the Videos tab, when the video list is read and when a video plays (privacy-enhanced mode; nothing about your child is sent).</p>
       <p class="pmute">To use the app on a second parent's phone, export here and import there. (There is no cloud sync. See About.)</p></div>
       <div class="pcard"><h2>Export / import</h2><div class="prow"><button class="pbtn" id="exp">Export all data (JSON)</button><label class="pbtn sec" style="cursor:pointer">Import data<input type="file" id="imp" accept="application/json" hidden></label></div></div>
       <div class="pcard"><h2>Delete</h2><div class="prow"><button class="pbtn danger" id="delprog">Delete learning records</button><button class="pbtn danger" id="delall">Delete everything and start over</button></div></div>`;
     b.querySelector('#exp').onclick = () => {
-      const data = Object.fromEntries(store.keys().filter((k) => k !== 'claudeKey').map((k) => [k, store.get(k)]));
+      const data = Object.fromEntries(store.keys().filter((k) => k !== 'claudeKey' && k !== 'ytKey').map((k) => [k, store.get(k)]));
       const blob = new Blob([JSON.stringify({ app: 'magical-storyland', v: 1, exported: new Date().toISOString(), data }, null, 1)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `storyland-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     };
@@ -193,7 +196,7 @@ const VIEWS = {
       try { const j = JSON.parse(await e.target.files[0].text()); if (j.app !== 'magical-storyland') throw 0; if (!confirm('Replace data on this device with the backup?')) return; Object.entries(j.data).forEach(([k, v]) => store.set(k, v)); toast('Imported'); location.reload(); }
       catch { toast('That file is not a Storyland backup'); }
     };
-    b.querySelector('#delprog').onclick = async () => { if (!confirm('Delete all learning observations, viewing and play history and completions? (Drawings, outfits and the dollhouse are kept.) This cannot be undone.')) return; ['obs', 'watch', 'completions', 'resume', 'plays', 'journey'].forEach((k) => store.del(k)); store.keys().filter((k) => k.startsWith('glv:')).forEach((k) => store.del(k)); toast('Learning records deleted'); show('data'); };
+    b.querySelector('#delprog').onclick = async () => { if (!confirm('Delete all learning observations, viewing, video and play history and completions? (Drawings, outfits, the dollhouse and your approved videos are kept.) This cannot be undone.')) return; ['obs', 'watch', 'completions', 'resume', 'plays', 'journey', 'vwatch'].forEach((k) => store.del(k)); store.keys().filter((k) => k.startsWith('glv:')).forEach((k) => store.del(k)); toast('Learning records deleted'); show('data'); };
     b.querySelector('#delall').onclick = async () => { const pin = prompt('Type the parent PIN to delete everything (cannot be undone):'); if (!pin || !(await checkPin(pin))) return toast('Not deleted'); store.clearAll(); location.reload(); };
   },
 
@@ -228,6 +231,7 @@ function weekBreakdown() {
     ['Creative activities', minsOf(kind('creative')), `${drawings} drawing${drawings === 1 ? '' : 's'} saved`],
     ['Music and movement', minsOf(kind('movement')), `${kind('movement').length} dance-party visits`],
   ];
+  const vw = videoWeek(); if (vw.n) rows.push(['YouTube videos (approved by you)', Math.round(vw.secs / 60), `${vw.n} watched, ${vw.done} to the end`]);
   const max = Math.max(1, ...rows.map((r) => r[1]));
   return `<div class="pcard"><h2>How this week was spent</h2><table class="table">${rows.map(([l, m, d]) => `<tr><td style="width:44%"><b>${l}</b><br><span class="pmute">${d}</span></td><td>${m} min<div class="bar" style="margin-top:4px"><i style="width:${(100 * m) / max}%"></i></div></td></tr>`).join('')}</table></div>`;
 }

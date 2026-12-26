@@ -12,6 +12,7 @@ The child's name is typed in by a grown-up on first launch and stored only on th
 | **Songs** | 22 original sing-along songs, each also playable on its own. |
 | **Magical Playground** | A map of 8 places to play (Kitty's Bakery, Princess Dress-Up Studio, My Little Pets, [child]'s Dollhouse, Unicorn Art Studio, Fairy's Dance Party, Magical Treasure Hunt, Little Supermarket) plus 32 guided learning games, 176 levels and activities in all. Every major story has a "Play in the story world" button that opens a linked game. See `docs/PLAYGROUND.md`. |
 | **Today's Magical Adventure** | An optional daily path: a story, telling it back, a linked game, then making or moving. The parent sets the length; the child can pick, skip or stop at any time. |
+| **My Videos** | YouTube videos a grown-up has approved. In the Videos tab of the grown-ups area, paste channel links; the app reads each channel's recent uploads and suggests suitable ones (see below). Nothing reaches the child until a grown-up approves it. |
 | **My Magical Castle** | A room the child decorates: souvenirs from finished stories, wall colors, a plant that grows, kittens, a music box, an avatar dress-up and a drawing pad. |
 | **Grown-ups area** (PIN) | Weekly summary, skill progress against Common Core and NGSS, settings, story previews, data export and delete, and the Story Studio. |
 | **Story Studio** (PIN) | Makes new stories with a free built-in builder, or with Claude if the parent adds their own API key. Every new story is checked automatically and stays hidden until a parent previews and approves it. |
@@ -99,6 +100,15 @@ To add an episode, add it to the right `js/content/ep-*.js` file, open `/dev/val
 ### Learning records
 
 Only answers given during interactive moments count, never watching time. A skill moves through **Not yet explored → Beginning → Developing → Demonstrated consistently → Ready for the next challenge**. "Demonstrated consistently" needs at least 3 answers given without help, on 2 or more days, with recent accuracy of 75% or higher. Previews, "just listen" mode and audio-only mode record nothing. The child never sees any of this.
+
+## My Videos (YouTube)
+
+- **Adding videos:** Grown-ups area → Videos. Paste a channel link (`youtube.com/@name`, `/channel/…`, `/user/…`, `/c/…`), a playlist link, or a single video link.
+- **Picks:** reading whole channels needs the parent's own free YouTube Data API key, stored only on the device. The app reads up to 100 recent uploads per channel and suggests up to 12 that are embeddable, public, not live, not Shorts, not age-restricted, within the length limit (15 minutes by default), with no word from a short scary-word list in the title. "Made for kids" videos come first, and other videos are left out by default. These are simple automatic checks, not a review, so the parent approves each video (or presses "Approve all suggested"). Single video links work without a key.
+- **Playing:** youtube-nocookie.com embed with YouTube's controls hidden. The video starts only when the child taps it; there's no autoplay. Taps on YouTube's title and logo are blocked, so the child can't leave the app. The app closes the video just before YouTube's end screen of suggested videos and shows its own "The end!" card. Nothing plays next.
+- **Limits and records:** video time counts toward the daily limit and is saved while it plays, so the limit can stop a long video. Grown-ups see video minutes in the Overview. Video watching is never counted as learning.
+- **Offline:** videos need the internet. Without it, the app says so and the stories and games still work.
+- **YouTube's terms:** the YouTube API terms ask apps not to block or change the player's own features. This app hides the controls and covers the player with a layer that catches taps, to stop a 5-year-old leaving the app. That suits a private family app; it may not be acceptable for a public or commercial one.
 
 ## Story Studio and costs
 

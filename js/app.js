@@ -10,9 +10,10 @@ import { progress } from './progress.js';
 import { openCastle, openAvatarMaker, addSouvenir } from './castle.js';
 import { openParent } from './parent.js';
 import { openPlayground, storyPlayButton, openStoryGame } from './play/playground.js';
+import { openVideos, hasVideos } from './videos.js';
 import { openJourney } from './play/journey.js';
 
-export const DEFAULT_SETTINGS = { level: 'auto', mode: 'interactive', subtitles: true, arabic: false, rate: 1, music: 0.55, voice: 1, sfx: 0.7, motion: 'full', dailyLimit: 0, series: SERIES.map((s) => s.id), theme: 'auto', journey: 'standard', playground: true, master: 1 };
+export const DEFAULT_SETTINGS = { level: 'auto', mode: 'interactive', subtitles: true, arabic: false, rate: 1, music: 0.55, voice: 1, sfx: 0.7, motion: 'full', dailyLimit: 0, series: SERIES.map((s) => s.id), theme: 'auto', journey: 'standard', playground: true, master: 1, videos: true };
 export const app = {
   get settings() { return { ...DEFAULT_SETTINGS, ...store.get('settings', {}) }; },
   saveSettings(s) { store.set('settings', { ...this.settings, ...s }); this.applySettings(); },
@@ -104,6 +105,7 @@ function splash() {
 const TILES = [
   { id: 'playground', label: 'Magical Playground', env: 'meadow', host: 'twinkle', props: [{ kind: 'balloon', x: 840, y: 330, anim: 'float', opts: { color: 'pink' } }, { kind: 'cupcake', x: 380, y: 600 }] },
   { id: 'journey', label: 'Magical Adventure Path', env: 'garden', host: 'bunny', props: [{ kind: 'star', x: 840, y: 330, anim: 'pulse' }] },
+  { id: 'videos', label: 'My Videos', env: 'stage', host: 'twinkle', props: [{ kind: 'note', x: 840, y: 330, anim: 'float' }, { kind: 'star', x: 380, y: 300, anim: 'pulse' }] },
   { id: 'fav', label: 'My Favorite Stories', env: 'garden', host: 'lulu', props: [{ kind: 'heart', x: 600, y: 330, anim: 'pulse' }] },
   { id: 'princess', label: 'Princess Stories', env: 'castle', host: 'bella' },
   { id: 'lulu', label: 'Kitty Stories', env: 'garden', host: 'lulu' },
@@ -129,7 +131,7 @@ export function home() {
     <div class="wrap">
       ${today ? `<button class="hero" aria-label="Today's adventure: ${esc(T(today.title))}"><div class="thumb">${renderThumb(today, app.avatar, true)}</div><span class="tag">Today's Adventure</span>
         <div class="cap"><h2>${esc(T(today.title))}</h2><span class="playdot">${icon('play')}</span></div></button>` : ''}
-      <div class="tiles">${TILES.filter((t) => ['fav', 'castle'].includes(t.id) || (['playground', 'journey'].includes(t.id) && app.settings.playground !== false) || app.settings.series.includes(t.id)).map((t) => `<button class="tile" data-id="${t.id}"><div class="thumb">${tileThumb(t)}</div><span>${t.label}</span></button>`).join('')}</div>
+      <div class="tiles">${TILES.filter((t) => ['fav', 'castle'].includes(t.id) || (['playground', 'journey'].includes(t.id) && app.settings.playground !== false) || (t.id === 'videos' && hasVideos()) || app.settings.series.includes(t.id)).map((t) => `<button class="tile" data-id="${t.id}"><div class="thumb">${tileThumb(t)}</div><span>${t.label}</span></button>`).join('')}</div>
     </div>`;
   root().innerHTML = ''; root().append(s);
   observeThumbs(s);
@@ -143,6 +145,7 @@ export function home() {
     if (t.id === 'castle') openCastle(() => home());
     else if (t.id === 'playground') openPlayground();
     else if (t.id === 'journey') openJourney();
+    else if (t.id === 'videos') openVideos();
     else shelf(t);
   }));
 }
