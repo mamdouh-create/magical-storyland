@@ -110,6 +110,7 @@ const VIEWS = {
       <div class="field"><label>Voice volume</label>${range('voice', s.voice)}</div>
       <div class="field"><label>Sound effects</label>${range('sfx', s.sfx)}</div>
       <div class="field"><label>Voice speed</label>${sel('rate', [[0.8, 'Slower'], [1, 'Normal']], s.rate)}</div>
+      <div class="field"><label>Voice style</label>${sel('voiceStyle', [['clear', 'Clear (easier to understand)'], ['cute', 'Cute high character voices']], s.voiceStyle)}</div>
       <button class="pbtn sec" id="testv">Test voices</button> <span class="pmute" id="vinfo"></span></div>
     <div class="pcard"><h2>Screen time & motion</h2>
       <div class="field"><label>Daily limit (stories and playground together)</label>${sel('dailyLimit', [[0, 'No limit'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '60 minutes']], s.dailyLimit)}</div>
@@ -131,7 +132,7 @@ const VIEWS = {
     b.querySelector('#save').onclick = async () => {
       const g = (id) => b.querySelector('#' + id);
       const series = [...b.querySelectorAll('.ser:checked')].map((x) => x.value);
-      app.saveSettings({ level: g('level').value, mode: g('mode').value, subtitles: g('subtitles').checked, arabic: g('arabic').checked, music: +g('music').value, voice: +g('voice').value, sfx: +g('sfx').value, rate: +g('rate').value, dailyLimit: +g('dailyLimit').value, motion: g('motion').value, theme: g('theme').value, playground: g('playground').checked, journey: g('journey').value, series: series.length ? series : SERIES.map((x) => x.id) });
+      app.saveSettings({ level: g('level').value, mode: g('mode').value, subtitles: g('subtitles').checked, arabic: g('arabic').checked, music: +g('music').value, voice: +g('voice').value, sfx: +g('sfx').value, rate: +g('rate').value, voiceStyle: g('voiceStyle').value, dailyLimit: +g('dailyLimit').value, motion: g('motion').value, theme: g('theme').value, playground: g('playground').checked, journey: g('journey').value, series: series.length ? series : SERIES.map((x) => x.id) });
       const prof = store.get('profile'); prof.name = g('cname').value.trim() || prof.name;
       const np = g('npin').value; if (np) { if (!/^\d{4}$/.test(np)) return toast('PIN must be 4 digits'); prof.pinHash = await sha256(prof.salt + np); }
       store.set('profile', prof); toast('Saved'); show('settings');
@@ -203,7 +204,7 @@ const VIEWS = {
   about(b) {
     b.innerHTML = `<div class="pcard"><h2>How it works</h2><ul>
       <li><b>Animation:</b> every scene is drawn live with vector art: characters have rigs (blinking, talking, walking, dancing, expressions), the worlds move (clouds, water, fish, stars, weather), and the camera pans and zooms. Stories are data files, so new episodes need no app changes.</li>
-      <li><b>Voices:</b> characters speak through your device's built-in speech engine with different voices, pitches and speeds per character. Quality depends on the phone: newer iPhones and Android phones with "enhanced" or "natural" English voices sound best (Settings → Accessibility → Spoken Content on iPhone).</li>
+      <li><b>Voices:</b> characters speak through your device's built-in speech engine with different voices, pitches and speeds per character. “Clear” voice style (the default) keeps voices close to natural pitch and a little slower so words are easy to understand; “Cute” uses the higher character voices, which some phones make blurry. Quality depends on the phone: newer iPhones and Android phones with "enhanced" or "natural" English voices sound best (Settings → Accessibility → Spoken Content on iPhone).</li>
       <li><b>Songs:</b> music is original and generated live (music box, harp, bells, xylophone, flute). Lyrics are chanted in rhythm by the characters' speech voices, not sung by a human singer.</li>
       <li><b>Magical Playground:</b> eight places (bakery, dress-up, pets, dollhouse, art studio, dance party, treasure hunt, supermarket) and mini-games built from the same characters and worlds as the stories. Every story has a linked game. Guided games record answers; free play, art, dress-up and dancing record nothing academic.</li>
       <li><b>Learning records:</b> only answers given inside stories and guided games count. "Demonstrated consistently" needs at least 3 first-try answers over 2+ days with a recent success rate of 75% or more. No scores are shown to your child.</li></ul></div>

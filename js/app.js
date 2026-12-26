@@ -13,7 +13,7 @@ import { openPlayground, storyPlayButton, openStoryGame } from './play/playgroun
 import { openVideos, hasVideos } from './videos.js';
 import { openJourney } from './play/journey.js';
 
-export const DEFAULT_SETTINGS = { level: 'auto', mode: 'interactive', subtitles: true, arabic: false, rate: 1, music: 0.55, voice: 1, sfx: 0.7, motion: 'full', dailyLimit: 0, series: SERIES.map((s) => s.id), theme: 'auto', journey: 'standard', playground: true, master: 1, videos: true };
+export const DEFAULT_SETTINGS = { level: 'auto', mode: 'interactive', subtitles: true, arabic: false, rate: 1, music: 0.55, voice: 1, sfx: 0.7, motion: 'full', dailyLimit: 0, series: SERIES.map((s) => s.id), theme: 'auto', voiceStyle: 'clear', journey: 'standard', playground: true, master: 1, videos: true };
 export const app = {
   get settings() { return { ...DEFAULT_SETTINGS, ...store.get('settings', {}) }; },
   saveSettings(s) { store.set('settings', { ...this.settings, ...s }); this.applySettings(); },
@@ -23,7 +23,7 @@ export const app = {
   episodes() { const s = this.settings; return allEpisodes().filter((e) => s.series.includes(e.series)); },
   applySettings() {
     const s = this.settings;
-    audio.applySettings({ music: s.music, voice: s.voice, sfx: s.sfx, rate: s.rate, master: s.master ?? 1 });
+    audio.applySettings({ music: s.music, voice: s.voice, sfx: s.sfx, rate: s.rate, voiceStyle: s.voiceStyle, master: s.master ?? 1 });
     document.body.classList.toggle('calm-motion', s.motion === 'gentle');
     if (s.theme !== 'auto') document.documentElement.dataset.theme = s.theme; else delete document.documentElement.dataset.theme;
   },

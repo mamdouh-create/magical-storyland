@@ -52,7 +52,7 @@ export const SONG_GROOVES = {
 class Engine {
   constructor() {
     this.ctx = null;
-    this.settings = { music: 0.55, voice: 1, sfx: 0.7, muted: false, rate: 1 };
+    this.settings = { music: 0.55, voice: 1, sfx: 0.7, muted: false, rate: 1, voiceStyle: 'clear' };
     this.voices = [];
     this.musicTimer = null;
     this.speaking = null;
@@ -178,7 +178,7 @@ class Engine {
       this.themeGain = null;
     }
   }
-  duck(on) { if (this.themeGain && this.ctx) this.themeGain.gain.setTargetAtTime(on ? 0.35 : 1, this.ctx.currentTime, 0.2); }
+  duck(on) { if (this.themeGain && this.ctx) this.themeGain.gain.setTargetAtTime(on ? 0.18 : 1, this.ctx.currentTime, 0.15); }
 
   // Song backing groove: returns controller
   groove(name) {
@@ -326,7 +326,11 @@ class Engine {
   speak(text, profile = {}, hooks = {}) {
     return new Promise((resolve) => {
       const words = text.split(/\s+/).length;
-      const rate = (profile.rate || 1) * this.settings.rate;
+      const clear = this.settings.voiceStyle !== 'cute';
+      // Clear voices: each character keeps a small difference, but pitch stays near natural and speech a little slower,
+      // because phone speech engines blur words at very high pitch.
+      const pitch = clear ? Math.min(1.2, Math.max(0.92, 1 + ((profile.pitch ?? 1.1) - 1) * 0.28)) : (profile.pitch ?? 1.1);
+      const rate = (clear ? Math.min(0.95, (profile.rate || 1) * 0.92) : (profile.rate || 1)) * this.settings.rate;
       const est = ((words * 0.42) / rate + 0.8) / (this.settings.muted || this.settings.voice === 0 ? SPEED : 1);
       let done = false;
       const finish = () => { if (done) return; done = true; clearTimeout(guard); clearInterval(keep); hooks.onEnd && hooks.onEnd(); resolve(); };
@@ -342,7 +346,7 @@ class Engine {
       const u = new SpeechSynthesisUtterance(text.replace(/[~*]/g, ''));
       const v = this.pickVoice(profile); if (v) u.voice = v;
       u.lang = (v && v.lang) || 'en-US';
-      u.pitch = profile.pitch ?? 1.1; u.rate = rate; u.volume = this.settings.voice;
+      u.pitch = pitch; u.rate = rate; u.volume = this.settings.voice;
       let wi = 0;
       u.onboundary = (e) => { if (e.name === 'word' || e.name == null) hooks.onWord && hooks.onWord(wi++); };
       u.onend = finish; u.onerror = finish;
